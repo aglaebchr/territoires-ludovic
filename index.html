@@ -1,85 +1,404 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Territoires — Carte interactive (prototype)</title>
+  <title>Territoires — Ludovic Bouchereau</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+
   <style>
     :root {
-      --sage-light:#B4C5B8; --green:#708876; --mist:#EAEFEA; --ochre:#D8B344;
-      --plum:#9B637A; --brown:#A98260; --ink:#35443A; --paper:#F8FAF7; --line:#D9E1DA;
+      --sage-light:#B4C5B8;
+      --green:#708876;
+      --mist:#EAEFEA;
+      --ochre:#D8B344;
+      --plum:#9B637A;
+      --brown:#A98260;
+      --ink:#35443A;
+      --paper:#F8FAF7;
+      --line:#D9E1DA;
     }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--paper); color:var(--ink); font-family:Arial, sans-serif; }
-    .wrap { max-width:1440px; margin:auto; padding:34px 28px 50px; }
-    .eyebrow { text-transform:uppercase; letter-spacing:.14em; color:var(--green); font-size:11px; font-weight:700; }
-    h1 { font-family:Georgia,serif; font-weight:400; font-size:clamp(32px,4vw,48px); margin:8px 0 8px; }
-    .intro { color:#657269; max-width:680px; line-height:1.55; margin:0 0 24px; }
-    .toolbar { display:flex; flex-wrap:wrap; gap:9px; align-items:center; justify-content:space-between; margin-bottom:13px; }
-    .filters { display:flex; flex-wrap:wrap; gap:8px; }
-    button { font:inherit; cursor:pointer; }
-    .filter { border:1px solid var(--line); background:white; color:var(--ink); border-radius:999px; padding:9px 14px; font-size:13px; }
-    .filter.active { background:var(--green); color:white; border-color:var(--green); }
-    .view-toggle { display:flex; gap:5px; background:#E8EDE8; padding:4px; border-radius:999px; }
-    .view-toggle button { border:0; background:transparent; color:var(--ink); border-radius:999px; padding:7px 12px; font-size:12px; }
-    .view-toggle button.active { background:white; box-shadow:0 1px 4px #35443a18; }
-    .legend { display:flex; flex-wrap:wrap; gap:15px; color:#657269; font-size:12px; margin:0 0 13px; }
-    .legend span { display:inline-flex; align-items:center; gap:6px; }
-    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
-    .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:stretch; }
-    #map { height:610px; min-height:420px; border-radius:14px; border:1px solid var(--line); background:var(--mist); z-index:1; }
-    .side { border:1px solid var(--line); background:white; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; max-height:610px; }
-    .side-head { padding:17px 17px 12px; border-bottom:1px solid var(--line); }
-    .side-head h2 { font:400 21px Georgia,serif; margin:0 0 5px; }
-    .side-head p { color:#758078; font-size:12px; margin:0; }
-    .project-list { overflow:auto; }
-    .project { padding:14px 17px; border-bottom:1px solid #EDF1ED; cursor:pointer; }
-    .project:hover { background:#F5F8F5; }
-    .project strong { display:block; font-size:13px; line-height:1.4; margin:5px 0; }
-    .project small { color:#758078; font-size:11px; }
-    .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:999px; padding:4px 8px; background:var(--mist); }
-    .mobile-list { display:none; }
-    .leaflet-popup-content-wrapper { border-radius:10px; }
-    .pin { width:30px; height:30px; border:2px solid white; border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 2px 8px #24332855; display:flex; align-items:center; justify-content:center; }
-    .pin span { transform:rotate(45deg); color:white; font-size:13px; font-weight:bold; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:#1e2b2380; z-index:9999; align-items:center; justify-content:center; padding:18px; }
-    .modal-backdrop.open { display:flex; }
-    .modal { width:min(600px,100%); max-height:90vh; overflow:auto; background:white; border-radius:16px; box-shadow:0 18px 60px #14201944; }
-    .modal-image { height:220px; background:linear-gradient(135deg,#DCE6DD,#AFC2B3); display:flex; align-items:center; justify-content:center; color:#52675A; font:italic 18px Georgia,serif; }
-    .modal-body { padding:22px 24px 24px; }
-    .modal-top { display:flex; justify-content:space-between; gap:15px; align-items:flex-start; }
-    .modal h2 { font:400 27px Georgia,serif; margin:10px 0 8px; }
-    .meta { color:#758078; font-size:12px; }
-    .description { color:#56635A; line-height:1.6; font-size:14px; }
-    .close { border:0; background:var(--mist); width:34px; height:34px; border-radius:50%; font-size:20px; color:var(--ink); flex:0 0 auto; }
-    .action { display:inline-block; background:var(--green); color:white; text-decoration:none; padding:12px 17px; border-radius:999px; font-size:13px; margin-top:8px; }
-    .note { color:#89938B; font-size:11px; margin-top:18px; }
-    .empty { padding:22px 17px; color:#758078; font-size:13px; }
+
+    * {
+      box-sizing:border-box;
+    }
+
+    body {
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font-family:'Open Sans', sans-serif;
+    }
+
+    .wrap {
+      width:100%;
+      max-width:none;
+      margin:0;
+      padding:12px 10px 24px;
+    }
+
+    h1, h2, .modal-image {
+      font-family:'Cormorant Garamond', serif;
+    }
+
+    .toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:16px;
+    }
+
+    .filters {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    button {
+      font-family:'Open Sans', sans-serif;
+      cursor:pointer;
+      text-transform:uppercase;
+      letter-spacing:.045em;
+      font-weight:600;
+    }
+
+    .filter {
+      border:1px solid var(--line);
+      background:white;
+      color:var(--ink);
+      border-radius:0;
+      padding:10px 14px;
+      font-size:11px;
+      transition:background .2s, color .2s;
+    }
+
+    .filter.active {
+      background:var(--green);
+      color:white;
+      border-color:var(--green);
+    }
+
+    .view-toggle {
+      display:flex;
+      gap:0;
+      background:#E8EDE8;
+      padding:3px;
+      border-radius:0;
+    }
+
+    .view-toggle button {
+      border:0;
+      background:transparent;
+      color:var(--ink);
+      border-radius:0;
+      padding:9px 14px;
+      font-size:11px;
+    }
+
+    .view-toggle button.active {
+      background:white;
+      box-shadow:0 1px 4px #35443a18;
+    }
+
+    .legend {
+      display:flex;
+      flex-wrap:wrap;
+      gap:15px;
+      color:#657269;
+      font-size:12px;
+      margin:0 0 15px;
+    }
+
+    .legend span {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+
+    .dot {
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      display:inline-block;
+    }
+
+    .layout {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 300px;
+      gap:14px;
+      align-items:stretch;
+    }
+
+    #map {
+      height:700px;
+      min-height:450px;
+      width:100%;
+      border-radius:0;
+      border:1px solid var(--line);
+      background:var(--mist);
+      z-index:1;
+    }
+
+    .side {
+      border:1px solid var(--line);
+      background:white;
+      border-radius:0;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      max-height:700px;
+    }
+
+    .side-head {
+      padding:18px 17px 13px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .side-head h2 {
+      font-family:'Cormorant Garamond', serif;
+      font-weight:600;
+      font-size:27px;
+      margin:0 0 5px;
+    }
+
+    .side-head p {
+      color:#758078;
+      font-size:12px;
+      margin:0;
+    }
+
+    .project-list {
+      overflow:auto;
+    }
+
+    .project {
+      padding:15px 17px;
+      border-bottom:1px solid #EDF1ED;
+      cursor:pointer;
+    }
+
+    .project:hover {
+      background:#F5F8F5;
+    }
+
+    .project strong {
+      display:block;
+      font-size:13px;
+      line-height:1.5;
+      font-weight:600;
+      margin:6px 0;
+    }
+
+    .project small {
+      color:#758078;
+      font-size:11px;
+    }
+
+    .tag {
+      display:inline-block;
+      font-size:10px;
+      font-weight:700;
+      border-radius:0;
+      padding:4px 8px;
+      background:var(--mist);
+      font-family:'Open Sans', sans-serif;
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius:0;
+    }
+
+    .pin {
+      width:30px;
+      height:30px;
+      border:2px solid white;
+      border-radius:50% 50% 50% 0;
+      transform:rotate(-45deg);
+      box-shadow:0 2px 8px #24332855;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .pin span {
+      transform:rotate(45deg);
+      color:white;
+      font-size:13px;
+      font-weight:bold;
+    }
+
+    .modal-backdrop {
+      display:none;
+      position:fixed;
+      inset:0;
+      background:#1e2b2380;
+      z-index:9999;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .modal-backdrop.open {
+      display:flex;
+    }
+
+    .modal {
+      width:min(600px,100%);
+      max-height:90vh;
+      overflow:auto;
+      background:white;
+      border-radius:0;
+      box-shadow:0 18px 60px #14201944;
+    }
+
+    .modal-image {
+      height:220px;
+      background:linear-gradient(135deg,#DCE6DD,#AFC2B3);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#52675A;
+      font-style:italic;
+      font-size:21px;
+    }
+
+    .modal-body {
+      padding:24px;
+    }
+
+    .modal-top {
+      display:flex;
+      justify-content:space-between;
+      gap:15px;
+      align-items:flex-start;
+    }
+
+    .modal h2 {
+      font-family:'Cormorant Garamond', serif;
+      font-weight:600;
+      font-size:34px;
+      line-height:1.1;
+      margin:12px 0 9px;
+    }
+
+    .meta {
+      color:#758078;
+      font-size:12px;
+    }
+
+    .description {
+      color:#56635A;
+      line-height:1.7;
+      font-size:14px;
+    }
+
+    .close {
+      border:0;
+      background:var(--mist);
+      width:36px;
+      height:36px;
+      border-radius:0;
+      font-size:22px;
+      color:var(--ink);
+      flex:0 0 auto;
+    }
+
+    .action {
+      display:inline-block;
+      background:var(--green);
+      color:white;
+      text-decoration:none;
+      padding:13px 18px;
+      border-radius:0;
+      font-size:11px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.045em;
+      margin-top:8px;
+      font-family:'Open Sans', sans-serif;
+    }
+
+    .empty {
+      padding:22px 17px;
+      color:#758078;
+      font-size:13px;
+    }
+
     @media (max-width:900px) {
-      .layout { grid-template-columns:1fr; }
-      #map { height:520px; }
-      .side { max-height:320px; }
+      .layout {
+        grid-template-columns:1fr;
+      }
+
+      #map {
+        height:600px;
+      }
+
+      .side {
+        max-height:350px;
+      }
     }
+
     @media (max-width:600px) {
-      .wrap { padding:25px 14px 35px; }
-      .toolbar { align-items:flex-start; }
-      .view-toggle { width:100%; }
-      .view-toggle button { flex:1; }
-      #map { height:430px; min-height:360px; }
-      .side { max-height:280px; }
-      .modal-image { height:170px; }
-      .modal-body { padding:18px; }
+      .wrap {
+        padding:10px 5px 20px;
+      }
+
+      .toolbar {
+        align-items:flex-start;
+      }
+
+      .filters {
+        width:100%;
+      }
+
+      .filter {
+        flex:1 1 auto;
+      }
+
+      .view-toggle {
+        width:100%;
+      }
+
+      .view-toggle button {
+        flex:1;
+      }
+
+      #map {
+        height:470px;
+        min-height:360px;
+      }
+
+      .side {
+        max-height:300px;
+      }
+
+      .modal-image {
+        height:170px;
+      }
+
+      .modal-body {
+        padding:18px;
+      }
+
+      .modal h2 {
+        font-size:29px;
+      }
     }
   </style>
 </head>
+
 <body>
   <main class="wrap">
-    <div class="eyebrow">Ludovic Bouchereau · Urbanisme · Environnement · Photographie</div>
-    <h1>Les territoires</h1>
-    <p class="intro">Explorer les missions et les projets par leur lieu d’intervention. Sélectionnez une catégorie, puis cliquez sur un repère pour découvrir le projet.</p>
 
     <div class="toolbar">
       <div class="filters" id="filters">
@@ -89,6 +408,7 @@
         <button class="filter" data-filter="Photographie">Art & photographie</button>
         <button class="filter" data-filter="Formation">Formation & transmission</button>
       </div>
+
       <div class="view-toggle">
         <button class="active" id="mapView">Carte</button>
         <button id="listView">Liste</button>
@@ -104,6 +424,7 @@
 
     <section class="layout" id="layout">
       <div id="map" aria-label="Carte interactive des projets"></div>
+
       <aside class="side" id="side">
         <div class="side-head">
           <h2>Les réalisations</h2>
@@ -112,12 +433,13 @@
         <div class="project-list" id="projectList"></div>
       </aside>
     </section>
-    <p class="note">Prototype de démonstration — les descriptions, visuels et emplacements sont à valider avant publication. © OpenStreetMap contributors.</p>
+
   </main>
 
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <article class="modal">
       <div class="modal-image" id="modalImage">Visuel provisoire du projet</div>
+
       <div class="modal-body">
         <div class="modal-top">
           <div>
@@ -125,16 +447,22 @@
             <h2 id="modalTitle"></h2>
             <div class="meta" id="modalMeta"></div>
           </div>
+
           <button class="close" id="closeModal" aria-label="Fermer">×</button>
         </div>
+
         <p class="description" id="modalDescription"></p>
-        <a class="action" id="modalAction" href="mailto:contact@ludovic-bouchereau.fr?subject=Demande%20de%20prestation%20similaire">Je souhaite une prestation similaire</a>
+
+        <a class="action" id="modalAction" href="mailto:contact@ludovic-bouchereau.fr?subject=Demande%20de%20prestation%20similaire">
+          Je souhaite une prestation similaire
+        </a>
       </div>
     </article>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
   <script>
     const COLORS = {
       "Environnement":"#708876",
@@ -143,32 +471,100 @@
       "Formation":"#A98260"
     };
 
-    // Emplacements approximatifs au centre des communes : à confirmer pour chaque mission.
+    // Emplacements approximatifs au centre des communes : à confirmer.
     const projects = [
-      {id:1, town:"Bouin", dept:"85", title:"Esquisses d’aménagement — rue du Marais Doux", year:"2025", category:"Urbanisme", subcategory:"Études urbaines", lat:46.974, lng:-1.999, description:"Étude et esquisses d’aménagement pour le secteur de la rue du Marais Doux. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."},
-      {id:2, town:"Sainte-Reine-de-Bretagne", dept:"44", title:"Esquisses d’aménagement — secteur du Ploux", year:"2024", category:"Urbanisme", subcategory:"Études urbaines", lat:47.440, lng:-2.190, description:"Proposition d’esquisses d’aménagement pour le secteur du Ploux. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."},
-      {id:3, town:"Sainte-Reine-de-Bretagne", dept:"44", title:"Ouverture à l’urbanisation du secteur 2AU — Le Ploux", year:"2025", category:"Urbanisme", subcategory:"Planification", lat:47.444, lng:-2.184, description:"Accompagnement autour de l’ouverture à l’urbanisation du secteur 2AU. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."},
-      {id:4, town:"Frossay", dept:"44", title:"Étude d’écologie urbaine — aménagement d’une mare", year:"2019", category:"Environnement", subcategory:"Environnement", lat:47.244, lng:-1.934, description:"Étude écologique liée à l’aménagement d’une mare. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."},
-      {id:5, town:"Île de Ré", dept:"17", title:"Accompagnement à l’élaboration du PLUi", year:"2021", category:"Urbanisme", subcategory:"Planification", lat:46.203, lng:-1.367, description:"Accompagnement à l’élaboration du PLUi et prise en compte des capacités d’accueil au sens de la loi Littoral. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."}
+      {
+        id:1,
+        town:"Bouin",
+        dept:"85",
+        title:"Esquisses d’aménagement — rue du Marais Doux",
+        year:"2025",
+        category:"Urbanisme",
+        subcategory:"Études urbaines",
+        lat:46.974,
+        lng:-1.999,
+        description:"Étude et esquisses d’aménagement pour le secteur de la rue du Marais Doux. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."
+      },
+      {
+        id:2,
+        town:"Sainte-Reine-de-Bretagne",
+        dept:"44",
+        title:"Esquisses d’aménagement — secteur du Ploux",
+        year:"2024",
+        category:"Urbanisme",
+        subcategory:"Études urbaines",
+        lat:47.440,
+        lng:-2.190,
+        description:"Proposition d’esquisses d’aménagement pour le secteur du Ploux. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."
+      },
+      {
+        id:3,
+        town:"Sainte-Reine-de-Bretagne",
+        dept:"44",
+        title:"Ouverture à l’urbanisation du secteur 2AU — Le Ploux",
+        year:"2025",
+        category:"Urbanisme",
+        subcategory:"Planification",
+        lat:47.444,
+        lng:-2.184,
+        description:"Accompagnement autour de l’ouverture à l’urbanisation du secteur 2AU. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."
+      },
+      {
+        id:4,
+        town:"Frossay",
+        dept:"44",
+        title:"Étude d’écologie urbaine — aménagement d’une mare",
+        year:"2019",
+        category:"Environnement",
+        subcategory:"Environnement",
+        lat:47.244,
+        lng:-1.934,
+        description:"Étude écologique liée à l’aménagement d’une mare. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."
+      },
+      {
+        id:5,
+        town:"Île de Ré",
+        dept:"17",
+        title:"Accompagnement à l’élaboration du PLUi",
+        year:"2021",
+        category:"Urbanisme",
+        subcategory:"Planification",
+        lat:46.203,
+        lng:-1.367,
+        description:"Accompagnement à l’élaboration du PLUi et prise en compte des capacités d’accueil au sens de la loi Littoral. Ce texte est provisoire et sera remplacé par la présentation définitive de la mission."
+      }
     ];
 
-    const map = L.map('map', {scrollWheelZoom:false}).setView([46.9,-1.9], 8);
+    const map = L.map('map', {
+      scrollWheelZoom:false
+    }).setView([46.9,-1.9], 8);
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      maxZoom:19,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
 
-    const cluster = L.markerClusterGroup({showCoverageOnHover:false, spiderfyOnMaxZoom:true, maxClusterRadius:38});
+    const cluster = L.markerClusterGroup({
+      showCoverageOnHover:false,
+      spiderfyOnMaxZoom:true,
+      maxClusterRadius:38
+    });
+
     map.addLayer(cluster);
+
     let activeFilter = "Tous";
     let visibleProjects = projects.slice();
     const markers = new Map();
 
     function iconFor(category) {
       const color = COLORS[category] || COLORS.Urbanisme;
+
       return L.divIcon({
         className:"",
         html:`<div class="pin" style="background:${color}"><span>●</span></div>`,
-        iconSize:[30,36], iconAnchor:[15,34], popupAnchor:[0,-30]
+        iconSize:[30,36],
+        iconAnchor:[15,34],
+        popupAnchor:[0,-30]
       });
     }
 
@@ -185,58 +581,107 @@
     function renderList() {
       const list = document.getElementById('projectList');
       list.innerHTML = "";
-      document.getElementById('count').textContent = `${visibleProjects.length} projet${visibleProjects.length>1?'s':''} affiché${visibleProjects.length>1?'s':''}`;
+
+      document.getElementById('count').textContent =
+        `${visibleProjects.length} projet${visibleProjects.length>1?'s':''} affiché${visibleProjects.length>1?'s':''}`;
+
       if (!visibleProjects.length) {
         list.innerHTML = '<div class="empty">Aucun projet dans cette catégorie pour le moment.</div>';
         return;
       }
+
       visibleProjects.forEach(p => {
         const item = document.createElement('div');
         item.className = 'project';
-        item.innerHTML = `<span class="tag" style="color:${COLORS[p.category]}">${p.subcategory || p.category}</span><strong></strong><small></small>`;
+
+        item.innerHTML = `
+          <span class="tag" style="color:${COLORS[p.category]}">${p.subcategory || p.category}</span>
+          <strong></strong>
+          <small></small>
+        `;
+
         item.querySelector('strong').textContent = p.title;
         item.querySelector('small').textContent = `${p.town} (${p.dept}) · ${p.year}`;
+
         item.addEventListener('click', () => {
           map.setView([p.lat,p.lng], 12, {animate:true});
           openProject(p);
         });
+
         list.appendChild(item);
       });
     }
 
     function applyFilter(filter) {
       activeFilter = filter;
-      visibleProjects = filter === "Tous" ? projects.slice() : projects.filter(p => p.category === filter);
+
+      visibleProjects = filter === "Tous"
+        ? projects.slice()
+        : projects.filter(p => p.category === filter);
+
       cluster.clearLayers();
       markers.clear();
+
       visibleProjects.forEach(p => {
-        const marker = L.marker([p.lat,p.lng], {icon:iconFor(p.category)});
+        const marker = L.marker([p.lat,p.lng], {
+          icon:iconFor(p.category)
+        });
+
         marker.on('click', () => openProject(p));
+
         cluster.addLayer(marker);
         markers.set(p.id,marker);
       });
+
       renderList();
-      document.querySelectorAll('.filter').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+
+      document.querySelectorAll('.filter').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === filter);
+      });
+
       if (visibleProjects.length) {
-        const bounds = L.latLngBounds(visibleProjects.map(p => [p.lat,p.lng]));
-        map.fitBounds(bounds.pad(0.35), {maxZoom:9, animate:true});
+        const bounds = L.latLngBounds(
+          visibleProjects.map(p => [p.lat,p.lng])
+        );
+
+        map.fitBounds(bounds.pad(0.35), {
+          maxZoom:9,
+          animate:true
+        });
       } else {
         map.setView([46.9,-1.9],8);
       }
     }
 
-    document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => applyFilter(b.dataset.filter)));
-    document.getElementById('closeModal').addEventListener('click', () => document.getElementById('modalBackdrop').classList.remove('open'));
-    document.getElementById('modalBackdrop').addEventListener('click', e => { if(e.target.id === 'modalBackdrop') e.currentTarget.classList.remove('open'); });
-    document.addEventListener('keydown', e => { if(e.key === 'Escape') document.getElementById('modalBackdrop').classList.remove('open'); });
+    document.querySelectorAll('.filter').forEach(b => {
+      b.addEventListener('click', () => applyFilter(b.dataset.filter));
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    });
+
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if(e.target.id === 'modalBackdrop') {
+        e.currentTarget.classList.remove('open');
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape') {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+    });
 
     document.getElementById('mapView').addEventListener('click', () => {
       document.getElementById('map').style.display = '';
       document.getElementById('side').style.display = '';
       document.getElementById('mapView').classList.add('active');
       document.getElementById('listView').classList.remove('active');
+
       setTimeout(() => map.invalidateSize(),100);
     });
+
     document.getElementById('listView').addEventListener('click', () => {
       document.getElementById('map').style.display = 'none';
       document.getElementById('side').style.display = 'flex';
