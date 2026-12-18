@@ -1,164 +1,380 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Réalisations — Ludovic Bouchereau</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"><link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <style>
-:root{--sage-light:#B4C5B8;--green:#708876;--mist:#EAEFEA;--ochre:#D8B344;--plum:#9B637A;--brown:#A98260;--ink:#35443A;--paper:#F8FAF7;--line:#D9E1DA}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:'Open Sans',sans-serif}
+:root{
+ --sage-light:#B4C5B8;--green:#708876;--mist:#EAEFEA;--ochre:#D8B344;
+ --plum:#9B637A;--brown:#A98260;--ink:#35443A;--paper:#F8FAF7;--line:#D9E1DA;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:'Open Sans',sans-serif}
 .experience{width:100%;max-width:none;padding:12px 10px 24px;background:var(--paper)}
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .filters,.tools,.view-toggle{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 button{font-family:'Open Sans',sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:.045em;font-weight:600}
 .filter,.toolbtn,.view-toggle button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:0;padding:10px 13px;font-size:10px}
 .filter.active,.toolbtn.primary{background:var(--green);color:white;border-color:var(--green)}
-.view-toggle{gap:0;background:#E8EDE8;padding:3px}.view-toggle button{border:0;background:transparent}.view-toggle button.active{background:white}
-.legend{display:flex;flex-wrap:wrap;gap:14px;color:#657269;font-size:11px;margin:0 0 13px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.view-toggle{gap:0;background:#E8EDE8;padding:3px}
+.view-toggle button{border:0;background:transparent}
+.view-toggle button.active{background:white}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:#657269;font-size:11px;margin:0 0 13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .layout{display:flex;flex-direction:column;gap:14px;align-items:stretch;width:100%}
 #map{height:clamp(560px,72vh,850px);min-height:560px;width:100%;max-width:none;border:1px solid var(--line);background:var(--mist);z-index:1}
-.side{border:1px solid var(--line);background:white;overflow:hidden;display:flex;flex-direction:column;max-height:320px}
-.side-head{padding:16px;border-bottom:1px solid var(--line)}.side-head h2,.modal h2{font-family:'Cormorant Garamond',serif;font-weight:600}
-.side-head h2{font-size:27px;margin:0 0 4px}.side-head p{color:#758078;font-size:11px;margin:0}
-.project-list{overflow:auto}.project{padding:13px 16px;border-bottom:1px solid #EDF1ED;cursor:pointer}.project:hover{background:#F5F8F5}
-.project strong{display:block;font-size:12px;line-height:1.5;font-weight:600;margin:6px 0}.project small{color:#758078;font-size:10px}
+.side{border:1px solid var(--line);background:white;overflow:hidden;display:flex;flex-direction:column;max-height:360px;width:100%}
+.side-head{padding:16px;border-bottom:1px solid var(--line)}
+.side-head h2,.modal h2{font-family:'Cormorant Garamond',serif;font-weight:600}
+.side-head h2{font-size:27px;margin:0 0 4px}
+.side-head p{color:#758078;font-size:11px;margin:0}
+.project-list{overflow:auto}
+.project{padding:13px 16px;border-bottom:1px solid #EDF1ED;cursor:pointer}
+.project:hover{background:#F5F8F5}
+.project strong{display:block;font-size:12px;line-height:1.5;font-weight:600;margin:6px 0}
+.project small{color:#758078;font-size:10px}
 .tag{display:inline-block;font-size:9px;font-weight:700;padding:4px 7px;background:var(--mist);font-family:'Open Sans',sans-serif}
-.pin{width:28px;height:28px;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #24332855;display:flex;align-items:center;justify-content:center}.pin span{transform:rotate(45deg);color:white;font-size:12px;font-weight:bold}
-.modal-backdrop{display:none;position:fixed;inset:0;background:#1e2b2380;z-index:99999;align-items:center;justify-content:center;padding:18px}.modal-backdrop.open{display:flex}
-.modal{width:min(720px,100%);max-height:90vh;overflow:auto;background:white;box-shadow:0 18px 60px #14201944}
-.modal-body{padding:24px}.modal-top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
-.modal h2{font-size:32px;line-height:1.1;margin:10px 0}.meta{color:#758078;font-size:11px}.description{color:#56635A;line-height:1.75;font-size:13px;white-space:pre-line}
-.close{border:0;background:var(--mist);width:36px;height:36px;font-size:22px;color:var(--ink);flex:0 0 auto}
- .modal-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
-.modal-gallery figure{margin:0;min-width:0}.modal-gallery img{display:block;width:100%;max-height:360px;object-fit:contain;background:#F1F4F1}
-.modal-gallery figcaption{font-size:11px;line-height:1.5;color:#68756b;margin-top:6px}
-.modal-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
-.modal-links a{color:var(--green);font-size:12px;overflow-wrap:anywhere}
-.project-action{display:inline-block;padding:12px 16px;background:var(--green);color:white!important;text-decoration:none!important;font-size:10px!important;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--green)}
-.project-action.is-placeholder{background:#EEF2EE;color:#68756b!important;border-color:var(--line);cursor:default}
-.modal-extra-link{display:inline-block;padding:10px 12px;border:1px solid var(--line);text-decoration:none;color:var(--ink)!important}
+.pin{width:28px;height:28px;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #24332855;display:flex;align-items:center;justify-content:center}
+.pin span{transform:rotate(45deg);color:white;font-size:12px;font-weight:bold}
 
-.captions{margin-top:14px;color:#68756b;font-size:11px;line-height:1.6}.empty{padding:20px;color:#758078;font-size:12px}
+/* Fiche projet : visuel en tête, contenu ensuite, actions en pied */
+.modal-backdrop{display:none;position:fixed;inset:0;background:#1e2b2380;z-index:99999;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(920px,100%);max-height:94vh;overflow:auto;background:white;box-shadow:0 18px 60px #14201944}
+.modal-gallery{position:relative;width:100%;background:#EEF2EE;min-height:180px}
+.slide{display:none;margin:0;width:100%;text-align:center}
+.slide.active{display:block}
+.slide img{display:block;width:100%;height:min(58vh,560px);min-height:220px;object-fit:contain;background:#EEF2EE}
+.slide figcaption{padding:9px 52px 12px;color:#68756b;font-size:11px;line-height:1.5;background:#F7F9F7}
+.gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;background:#ffffffdf;color:var(--ink);width:42px;height:48px;font-size:25px;line-height:1}
+.gallery-arrow:hover{background:white}
+.gallery-arrow.prev{left:12px}.gallery-arrow.next{right:12px}
+.gallery-dots{display:flex;justify-content:center;gap:8px;padding:10px;background:#F7F9F7}
+.gallery-dot{width:9px;height:9px;border:1px solid var(--green);border-radius:50%;padding:0;background:transparent}
+.gallery-dot.active{background:var(--green)}
+.gallery-empty{height:180px;display:flex;align-items:center;justify-content:center;color:#879289;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.modal-body{padding:24px}
+.modal-top{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}
+.modal h2{font-size:34px;line-height:1.1;margin:10px 0}
+.meta{color:#758078;font-size:11px}
+.description{color:#56635A;line-height:1.8;font-size:14px;white-space:pre-line;margin:20px 0 0}
+.captions{margin-top:12px;color:#68756b;font-size:11px;line-height:1.6}
+.close{border:0;background:var(--mist);width:36px;height:36px;font-size:22px;color:var(--ink);flex:0 0 auto}
+.modal-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.project-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:12px 16px;background:var(--green);color:white!important;text-decoration:none!important;font-size:10px!important;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--green)}
+.project-action:hover{background:#5F7565}
+.project-action.is-placeholder{background:#EEF2EE;color:#68756b!important;border-color:var(--line)}
+.project-action.secondary{background:white;color:var(--green)!important}
+.project-action.secondary:hover{background:#F3F6F3}
+.empty{padding:20px;color:#758078;font-size:12px}
 #fullscreenBtn{white-space:nowrap}
 .experience:fullscreen{width:100vw;height:100vh;padding:14px 18px;overflow:auto;background:var(--paper)}
-.experience:fullscreen .layout{height:auto;min-height:0}
 .experience:fullscreen #map{height:70vh;min-height:500px}
-.experience:fullscreen .side{max-height:300px}
-
-@media(max-width:900px){#map{height:65vh;min-height:500px}.side{max-height:300px}}
-@media(max-width:600px){.experience{padding:8px 4px 18px}.toolbar{align-items:flex-start}.filters{width:100%}.filter{flex:1 1 auto}.tools{width:100%}.view-toggle{flex:1}.view-toggle button{flex:1}.toolbtn{flex:1}#map{height:62vh;min-height:420px}.side{max-height:280px}.modal-body{padding:17px}.modal h2{font-size:27px}.experience:fullscreen{padding:8px 5px}.experience:fullscreen .layout{height:auto}.experience:fullscreen #map{height:55vh}.experience:fullscreen .side{max-height:30vh}}
-</style></head><body>
+@media(max-width:900px){
+ #map{height:65vh;min-height:500px}
+ .side{max-height:300px}
+}
+@media(max-width:600px){
+ .experience{padding:8px 4px 18px}
+ .toolbar{align-items:flex-start}
+ .filters{width:100%}
+ .filter{flex:1 1 auto}
+ .tools{width:100%}
+ .view-toggle{flex:1}
+ .view-toggle button{flex:1}
+ .toolbtn{flex:1}
+ #map{height:62vh;min-height:420px}
+ .side{max-height:280px}
+ .modal-backdrop{padding:7px}
+ .modal{max-height:96vh}
+ .modal-body{padding:17px}
+ .modal h2{font-size:28px}
+ .slide img{height:38vh;min-height:190px}
+ .gallery-arrow{width:34px;height:40px}
+ .experience:fullscreen{padding:8px 5px}
+ .experience:fullscreen #map{height:55vh}
+}
+</style>
+</head>
+<body>
 <main class="experience" id="experience">
-<div class="toolbar">
- <div class="filters" id="filters"></div>
- <div class="tools"><div class="view-toggle"><button class="active" id="mapView">CARTE</button><button id="listView">LISTE</button></div><button class="toolbtn primary" id="fullscreenBtn" type="button">PLEIN ÉCRAN</button></div>
-</div>
-<div class="legend" id="legend"></div>
-<section class="layout" id="layout"><div id="map" aria-label="Carte interactive des réalisations"></div>
-<aside class="side" id="side"><div class="side-head"><h2>Les réalisations</h2><p id="count"></p></div><div class="project-list" id="projectList"></div></aside></section>
-<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><article class="modal"><div class="modal-body"><div class="modal-top"><div><span class="tag" id="modalCategory"></span><h2 id="modalTitle"></h2><div class="meta" id="modalMeta"></div></div><button class="close" id="closeModal" aria-label="Fermer">×</button></div><p class="description" id="modalDescription"></p><div class="modal-gallery" id="modalGallery"></div><div class="captions" id="modalCaptions"></div><div class="modal-links" id="modalLinks"></div></div></article></div>
+ <div class="toolbar">
+  <div class="filters" id="filters"></div>
+  <div class="tools">
+   <div class="view-toggle"><button class="active" id="mapView" type="button">CARTE</button><button id="listView" type="button">LISTE</button></div>
+   <button class="toolbtn primary" id="fullscreenBtn" type="button">PLEIN ÉCRAN</button>
+  </div>
+ </div>
+ <div class="legend" id="legend"></div>
+ <section class="layout" id="layout">
+  <div id="map" aria-label="Carte interactive des réalisations"></div>
+  <aside class="side" id="side">
+   <div class="side-head"><h2>Les réalisations</h2><p id="count"></p></div>
+   <div class="project-list" id="projectList"></div>
+  </aside>
+ </section>
+ <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <article class="modal">
+   <div class="modal-gallery" id="modalGallery" aria-label="Galerie photographique"></div>
+   <div class="modal-body">
+    <div class="modal-top">
+     <div><span class="tag" id="modalCategory"></span><h2 id="modalTitle"></h2><div class="meta" id="modalMeta"></div></div>
+     <button class="close" id="closeModal" type="button" aria-label="Fermer">×</button>
+    </div>
+    <p class="description" id="modalDescription"></p>
+    <div class="captions" id="modalCaptions"></div>
+    <div class="modal-links" id="modalLinks"></div>
+   </div>
+  </article>
+ </div>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
-const projects=[{"id":1,"title":"PLU communal - Etude d’écologie urbaine - aménagement d’une mare","town":"Frossay","dept":"44","year":"2019","category":"Environnement","description":"Élaboration ou révision du PLU d’une commune soumise à la loi Littoral. Étude pour l’aménagement d’une mare : faire entrer l’eau et le vivant dans l’espace de la commune.","images":[{"src":"images/frossay-plan.jpg","caption":"Extrait de la carte IGN de 2019 de Frossay sur le site geoportail-urbanisme.gouv.fr"}],"credit":"© IGN - 2019","links":[],"lat":47.254,"lng":-1.942},{"id":2,"title":"Expertises ornithologiques de projets de parcs éoliens - Groupe IEL","town":"Nieul-sur-l’Autise","dept":"85","year":"De 2015 à 2018","category":"Environnement","description":"Expertises ornithologiques pour des projets de parcs éoliens : écouter et observer les oiseaux pour mesurer ce qu’un projet change dans leur ciel.","images":[{"src":"images/nieul-sur-lautise-eoliennes.jpg","caption":"Parc éolien Les Grosses Terres"}],"credit":"© Groupe IEL","links":[],"lat":46.44452777777777,"lng":0.6627222222222222},{"id":3,"title":"Etude de pré-délimitation de zones humides - Etudes préalables faune-flore - secteur Les Barreaux","town":"Paulx","dept":"44","year":"2023","category":"Environnement","description":"Pré-délimitation des zones humides du secteur « Les Barreaux » : connaître l’eau du terrain avant de projeter. Études préalables faune-flore menées en partenariat avec des botanistes spécialisés : regarder de près ce qui pousse et ce qui vit sur le secteur.","images":[{"src":"images/paulx-pelle.jpg","caption":"Sondages à la tarrière"},{"src":"images/paulx-papillon.jpg","caption":"Papillon cuivré fuligineux - Photographie prise lors du relevé faune-flore"}],"credit":"© Regards Partagés","links":[],"lat":46.961,"lng":-1.756},{"id":4,"title":"Etude de délimitation de zones humides pour Serama - secteur du Loup pendu","town":"Machecoul-Saint-Même","dept":"44","year":"2022","category":"Environnement","description":"Relevés faune-flore succincts sur les parcelles du quartier du Loup pendu, pour Serama, bureau d'études en milieux aquatiques","images":[{"src":"images/machecoul-serama-notes-jolies.jpg","caption":"Notes de relevés de terrain"},{"src":"images/machecoul-serama-notes.jpg","caption":"Notes de relevés de terrain"}],"credit":"","links":[],"lat":47.0196639,"lng":-1.832298},{"id":5,"title":"Projet d’ouverture à l’urbanisation du secteur 2AU -\nBilan du PLU - Etude de pré-délimitation de zones humides - secteur du Ploux","town":"Sainte-Reine-de-Bretagne","dept":"44","year":"De 2022 à 2024","category":"Environnement","description":"Pré-délimitation des zones humides. Esquisses d’aménagement et bilan du PLU. Modification de PLU : ouverture à l’urbanisation du secteur 2AU. Dossier de classement d'une voirie d'un lotissement en voie communale.","images":[{"src":"images/saintereinedebretagne-le-ploux.jpg","caption":"Extrait de l'étude préalable de la pré-délimitation de zones humides du secteur du Ploux"}],"credit":"© Regards Partagés","links":["https://www.mrae.developpement-durable.gouv.fr/IMG/pdf/pdl-2024-7876-7890_revisionalleg1_modif4_plu_saintereinedebretagne_44_2024apdl35.pdf"],"lat":47.4414,"lng":-2.1925},{"id":6,"title":"Eco-quartier des Lavandières","town":"Saint-Paul-en-Pareds","dept":"85","year":"2009","category":"Environnement","description":"Conception urbaine d’un éco-quartier : un projet pensé avec son environnement, bien avant que le mot ne devienne courant.","images":[{"src":"images/saint-paulx-lavandieres.jpg","caption":"Photo aérienne de l'éco-quartier des Lavandières"},{"src":"images/saint-paulx-lavandieres-2.jpg","caption":"Schéma final de la conception urbaine de la masse nord-est de l'éco-quartier des Lavandières"}],"credit":"© A+B Urbanisme et Environnement","links":[],"lat":46.823574,"lng":-0.984432},{"id":7,"title":"SCoT du Bocage Virois - Evaluation environnementale - Trame verte et bleue - Syndicat Mixte Bocage Virois","town":"Vire","dept":"14","year":"2013","category":"Environnement","description":"Un SCoT pensé à l’échelle de tout un bocage : élaboration complète du document, évaluation environnementale et identification de la trame verte et bleue. Une stratégie intercommunale qui relie les communes autour d’un même paysage, approuvée en mars 2013.","images":[{"src":"images/vire-milieux-naturels.jpg","caption":""},{"src":"images/vire-trame-bleue.jpg","caption":""},{"src":"images/vire-valorisation-patrimoine.jpg","caption":"Extrait du SCOT du Bocage : Volet 2 - Etat initial de l'environnement"}],"credit":"© A+B Urbanisme et Environnement","links":["https://www.vireaunoireau.fr/scot-du-bocage-approuve-en-2013/"],"lat":48.8378,"lng":-0.8887},{"id":8,"title":"Etude de pré-délimitation de zones humides - secteur ZA Croix Marteau","town":"Vue","dept":"44","year":"2021","category":"Environnement","description":"Pré-délimitation des zones humides du secteur « ZA Croix Marteau » : lire le terrain avant de dessiner la zone d’activités.","images":[{"src":"images/vue-secteur.jpg","caption":"Photographie de la zone d'activité de la Croix Marteau, extraite du Rapport final d'opération archéologique de juin 2024 de HAL Open Sciences"}],"credit":"© HAL Open Sciences","links":[],"lat":47.201,"lng":-1.877},{"id":9,"title":"Expertises ornithologiques de projets de parcs éoliens - Groupe IEL","town":"Xanton-Chassenon","dept":"85","year":"De 2015 à 2018","category":"Environnement","description":"Expertises ornithologiques pour des projets de parcs éoliens : écouter et observer les oiseaux pour mesurer ce qu’un projet change dans leur ciel.","images":[{"src":"images/xanton-chassenon-eoliennes.jpg","caption":"Parc éolien de La mare de Bûlant"}],"credit":"© Groupe IEL","links":[],"lat":46.445499999999996,"lng":-0.7146111111111111},{"id":10,"title":"Formation à l’évaluation environnementale stratégique\ndes documents d’urbanisme - DREAL du Limousin","town":"Limoges","dept":"87","year":"2014","category":"Formation","description":"Formation d'une journée et demi à l'attention des agents des DDT, ARS et DREAL du Limousin, sur l’évaluation environnementale stratégique des documents d’urbanisme.","images":[{"src":"images/formation-dreal-limoges.jpg","caption":"Photographie de la journée de formation à l'évaluation environnementale stratégique des documents d'urbanisme à la DREAL du Limousin"}],"credit":"","links":[],"lat":45.83168,"lng":1.267106},{"id":11,"title":"Intervention sur la méthode de définition des Trames Verte et Bleue\net leur intégration aux documents d’urbanisme","town":"Parc naturel régional\nde Brière","dept":"44","year":"2014","category":"Formation","description":"Intervention auprès du Parc naturel régional de Brière sur la méthode de définition des trames verte et bleue et leur intégration aux documents d’urbanisme.","images":[{"src":"images/briere-trame-verte-bleue.jpg","caption":"Préfiguration de la Trame verte et bleue sur la base de la méthode de perméabilité des milieux - Parc naturel régional de Brière, 2012-2014"}],"credit":"© Parc naturel régional de Brière","links":[],"lat":47.357555,"lng":-2.184754},{"id":12,"title":"Organisation et animation de démarches participatives -\nélus et habitants de quartier : requalification du quartier\nde la Frazelière","town":"Villeneuve-en-Retz","dept":"44","year":"2018","category":"Formation","description":"Organisation et animation de démarches participatives avec élus et habitants pour la requalification du quartier de la Frazelière : faire du projet une affaire partagée.","images":[{"src":"images/villeneuve-concertation.jpg","caption":"Esquisse du secteur de la Frazelière et de la Sorinière de Villeneuve-en-Retz"}],"credit":"","links":[],"lat":47.035248,"lng":-1.897978},{"id":13,"title":"Rocher Percé, Gaspésie, Canada","town":"Percée","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Comme une percée à l'horizon","images":[{"src":"images/rocher-perce.jpg","caption":""}],"credit":"","links":[],"lat":48.524379,"lng":-64.20004},{"id":14,"title":"Plongeon huard (Gavia immer)","town":"Murdochville","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Moment suspendu à observer les plongeons des huards sur un lac gaspésien à la tombée de la nuit.","images":[{"src":"images/huard-lac.jpg","caption":""}],"credit":"","links":[],"lat":48.960279,"lng":-65.495833},{"id":15,"title":"Orignal (Alces alces)","town":"Parc national de Gaspésie","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Rencontre inattendue avec un géant des forêts canadiennes : un orignal mâle.","images":[{"src":"images/orignal-foret.jpg","caption":""}],"credit":"","links":[],"lat":48.971791,"lng":-66.287534},{"id":16,"title":"Pygargue à tête blanche (Haliaeetus leucocephalus)","town":"Sainte-Anne-des-Monts","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Instant furtif avec un pygargue à tête blanche sur la rive basse du fleuve Saint-Laurent.","images":[{"src":"images/pygargue-mer.jpg","caption":""}],"credit":"","links":[],"lat":49.126328,"lng":-66.4849502},{"id":17,"title":"Cerf élaphe (Cervus elaphus)","town":"Forêt de Moulière","dept":"86","year":"2025","category":"Photographie","description":"A l'affût pour entendre le brame du cerf en automne 2024, j'ai eu le privilège de le croiser sur mon chemin.","images":[{"src":"images/cerf-mouliere.jpg","caption":""}],"credit":"","links":[],"lat":46.6568695,"lng":0.5261993},{"id":18,"title":"Forêt de Moulière à l'aube","town":"Forêt de Moulière","dept":"86","year":"2025","category":"Photographie","description":"La forêt de Moulière dans la brume de l'aube.","images":[{"src":"images/foret-mouliere.jpg","caption":""}],"credit":"","links":[],"lat":46.6568695,"lng":0.5261993},{"id":19,"title":"Bécasseau sanderling (Calidris alba)","town":"La Barre-de-Mont","dept":"85","year":"2023","category":"Photographie","description":"Becasseau sanderling à la merci d'une vague sur la plage de la Barre-des-Monts.","images":[{"src":"images/becasseau-vague-detail.jpg","caption":""}],"credit":"","links":[],"lat":46.869525,"lng":-2.149083},{"id":20,"title":"Bécasseau sanderling (Calidris alba)","town":"La Barre-de-Mont","dept":"85","year":"2023","category":"Photographie","description":"Les flous artistiques sont de loin mes photographies préférées.","images":[{"src":"images/sanderlings-floute.jpg","caption":""}],"credit":"","links":[],"lat":46.869525,"lng":-2.149083},{"id":21,"title":"Élanion blanc (Elanus caeruleus)","town":"Machecoul-Saint-Même","dept":"44","year":"2023","category":"Photographie","description":"Trois jeunes élanions jouent aux ombres chinoises avec les dernières lueurs du soleil.","images":[{"src":"images/elanion-ombre.jpg","caption":""}],"credit":"","links":[],"lat":47.0058802,"lng":-1.8082098},{"id":22,"title":"Hibou des marais (Asio flammeus)","town":"Bouin","dept":"44","year":"2023","category":"Photographie","description":"Hibou des marais en chasse.","images":[{"src":"images/hibou-marais-netb.jpg","caption":""}],"credit":"","links":[],"lat":46.961320398462405,"lng":-2.018619},{"id":23,"title":"Élanion blanc (Elanus caeruleus)","town":"Machecoul-Saint-Même","dept":"44","year":"2023","category":"Photographie","description":"Élanion blanc en plein repas.","images":[{"src":"images/elanion-repas.jpg","caption":""}],"credit":"","links":[],"lat":47.0058802,"lng":-1.8082098},{"id":24,"title":"Élanion blanc (Elanus caeruleus)","town":"Machecoul-Saint-Même","dept":"44","year":"2023","category":"Photographie","description":"Jeune élanion blanc perché sur son arbre-maison au crepuscule.","images":[{"src":"images/elanion-face.jpg","caption":""}],"credit":"","links":[],"lat":47.0058802,"lng":-1.8082098},{"id":25,"title":"Elancement de la sterne","town":"Bouin","dept":"85","year":"2024","category":"Photographie","description":"","images":[{"src":"images/sterne-marais.jpg","caption":""}],"credit":"","links":[],"lat":46.988089101960036,"lng":-1.896944},{"id":26,"title":"Sterne","town":"Bouin","dept":"85","year":"2024","category":"Photographie","description":"","images":[{"src":"images/sterne-marais-2.jpg","caption":""}],"credit":"","links":[],"lat":47.00210472762676,"lng":-1.905218},{"id":27,"title":"Pêcher mignon","town":"Bouin","dept":"85","year":"2024","category":"Photographie","description":"Pêcher mignon.","images":[{"src":"images/sternes-jeunes.jpg","caption":""}],"credit":"","links":[],"lat":47.00210472762676,"lng":-1.905218},{"id":28,"title":"Pic noir (Dryocopus martius)","town":"Champs-Saint-Père","dept":"85","year":"2023","category":"Photographie","description":"Pic-noir concentré sur son œuvre.","images":[{"src":"images/pic-noir-tronc.jpg","caption":""}],"credit":"","links":[],"lat":46.539374,"lng":-1.382994},{"id":29,"title":"Grimpereau des jardins (Certhia brachydactyla)","town":"Machecoul-Saint-Même","dept":"44","year":"2022","category":"Photographie","description":"Grimpereau au creux des branches d'un eucalyptus.","images":[{"src":"images/grimpereau.jpg","caption":""}],"credit":"","links":[],"lat":47.013708,"lng":-1.808718},{"id":30,"title":"Rouge-gorge familier (Erithacus rubecula)","town":"Machecoul-Saint-Même","dept":"44","year":"2022","category":"Photographie","description":"Notre meilleur ami des jardins.","images":[{"src":"images/rouge-gorge-saint-meme.jpg","caption":""}],"credit":"","links":[],"lat":47.013708,"lng":-1.808718},{"id":31,"title":"Tarier pâtre (Saxicola rubicola)","town":"Port des Champs, Bouin","dept":"85","year":"2022","category":"Photographie","description":"","images":[{"src":"images/tarier-patre-louippe.jpg","caption":""}],"credit":"","links":[],"lat":46.970053,"lng":-2.04296},{"id":32,"title":"Concours d’Utopie Urbaine - ‘‘Imaginer la Ville de demain’’ - 2ème prix","town":"Saint-Gilles-Croix-de-Vie","dept":"85","year":"2017","category":"Projets artistiques","description":"Projet ‘L’Oasis de La Vie’ et le Concept ‘‘L’Oiseau Phare’’ - Les Rêveurs Urbains, en collaboration avec Luc Texier","images":[{"src":"images/oiseau-phare-esquisse.jpg","caption":"Croquis du concept ‘‘L’Oiseau Phare’’"},{"src":"images/oiseau-phare-schema-du-ciel.jpg","caption":"Schéma de l'aménagement urbain autour de \"L'Oiseau Phare\""},{"src":"images/oiseau-phare-schema.jpg","caption":"Schéma de l'aménagement urbain autour de \"L'Oiseau Phare\""}],"credit":"","links":["https://www.ouest-france.fr/pays-de-la-loire/saint-gilles-croix-de-vie-85800/ils-ont-passe-des-nuits-imaginer-la-ville-de-2067-5357232"],"lat":46.69759,"lng":-1.944815},{"id":33,"title":"Intervention au collège Milcendeau de Challans","town":"Challans","dept":"85","year":"2026","category":"Sensibilisation","description":"Intervention de sensibilisation à l’environnement et au territoire : sortie de terrain et découverte de la biodiversité, par l'écoute et l'observation.","images":[{"src":"images/college-extrait-questionnaire-2.jpg","caption":"Extrait du support pédagogique distribué aux élèves"}],"credit":"","links":[],"lat":46.831085,"lng":-1.882891},{"id":34,"title":"Intervention à l’école primaire Robert Doisneau de Commequiers","town":"Commequiers","dept":"85","year":"2026","category":"Sensibilisation","description":"Initiation à la reconnaissance des oiseaux par l’ouïe et par le regard, pour des élèves débutants : en salle de classe avec supports photos et audios.","images":[{"src":"images/ecole-commequiers-notes-eleves.jpg","caption":"Exemple d'écrits rendus par les élèves suite à la rencontre avec Ludovic"},{"src":"images/ecole-commequiers-notes-eleves-2.jpg","caption":"Exemple d'écrits rendus par les élèves suite à la rencontre avec Ludovic"}],"credit":"","links":[],"lat":46.762712,"lng":-1.834314},{"id":35,"title":"PLU communal d'Angles","town":"Angles","dept":"85","year":"2019","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune soumise à la loi Littoral, où la règle nationale s’adapte aux spécificités du terrain.","images":[{"src":"images/angles-plan.jpg","caption":"Extrait du PLU - Un territoire rétro-littoral attractif bordé par le Marais Poitevin"},{"src":"images/angles-champs-eoliennes.jpg","caption":"Extrait du PLU - Des paysages plus fermés aux abords de l'agglomération"},{"src":"images/angles-3-champs-ville.jpg","caption":"Extrait du PLU - Des paysages de marais et zones humides"}],"credit":"© A+B Urbanisme et Environnement","links":["https://france-cadastre.fr/plu/85004","https://www.ouest-france.fr/pays-de-la-loire/angles-85750/urbanisme-les-objectifs-sur-dix-ans-sont-connus-5698885"],"lat":46.40716,"lng":-1.402791},{"id":36,"title":"PLU communal de Assérac","town":"Assérac","dept":"44","year":"2015","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune littorale : une planification qui protège le paysage tout en permettant d’habiter.","images":[{"src":"images/asserac-photo-mer.jpg","caption":"Photographie du paysage maritime  d'Assérac"},{"src":"images/asserac-plan.jpg","caption":"Projet d'aménagement et de développement durable extrait du PLU"}],"credit":"","links":["https://data.geopf.fr/annexes/gpu/documents/DU_44006/05252bff3612bff975771e3574d5efe5/44006_eval_environnement_20251104.pdf"],"lat":47.429129,"lng":-2.390779},{"id":37,"title":"PLU communal de Beauvoir-sur-Mer","town":"Beauvoir-sur-Mer","dept":"85","year":"2017","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune littorale, entre marais, mer et bourg : un document qui traduit les ambitions locales dans le respect de la loi Littoral.","images":[{"src":"images/beauvoir.jpg","caption":"Carte cadastrale de la commune de Beauvoir-sur-Mer"}],"credit":"© Etalab | © lecadastre.com | © Contributeurs OpenStreetMap","links":[],"lat":46.9169461,"lng":-2.041397},{"id":38,"title":"Esquisses d’aménagement du secteur ‘rue du Marais Doux’","town":"Bouin","dept":"85","year":"2025","category":"Urbanisme","description":"Esquisses d’aménagement du secteur « rue du Marais Doux » : dessiner un quartier à venir avec les élus, en lien avec le paysage de la commune.","images":[{"src":"images/bouin-esquisse.jpg","caption":"Esquisse d'aménagement pour la commune de Bouin - rue des Marais Doux"}],"credit":"","links":[],"lat":46.9744444,"lng":-2.000556},{"id":39,"title":"PLU communal de Brem-sur-Mer","town":"Brem-sur-Mer","dept":"85","year":"2015","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune soumise à la loi Littoral : concilier cadre de vie, développement et protection d’un territoire proche de l’océan.","images":[{"src":"images/brem-sur-mer-photo-rue.jpg","caption":"Photographie issue de l'approbation de l'élaboration du PLU de 2025"},{"src":"images/brem-sur-mer-plan.jpg","caption":"Plan issue de l'approbation de l'élaboration du PLU de 2025 (fond généré par Géoportail)"}],"credit":"© A+B Urbanisme et Environnement","links":[],"lat":46.6055556,"lng":-1.829722},{"id":40,"title":"PLU communal de Chauvé","town":"Chauvé","dept":"44","year":"De 2009 à 2020","category":"Urbanisme","description":"Suivi du PLU d’une commune rurale, de son élaboration à son évolution (diverses modifications sur 10 ans).","images":[{"src":"images/chauve-photo-etang.jpg","caption":"Photographie issue du dossier d'approbation du PLU de Chauvé"}],"credit":"© A+B Urbanisme et Environnement","links":[],"lat":47.1514326,"lng":-1.986071},{"id":41,"title":"CC Ile de Ré - PLUi de l’Ile de Ré","town":"Île de Ré","dept":"17","year":"2021","category":"Urbanisme","description":"Accompagnement à l’élaboration du PLUi d’une île où chaque hectare compte, avec une étude des capacités d’accueil au sens de la loi Littoral.","images":[],"credit":"","links":[],"lat":46.200538,"lng":-1.40028},{"id":42,"title":"PLU communal de La Bernerie-en-Retz","town":"La Bernerie-en-Retz","dept":"44","year":"2023","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune littorale : un document qui accompagne l’évolution du bourg et de la côte.","images":[{"src":"images/la-bernerie-epahd.jpg","caption":"Photographie de l'aménagement urbain dans le secteur de l'EPAHD"},{"src":"images/la-bernerie-stationnement.jpg","caption":"Photographie de l'aménagement urbain d'une aire de stationnement"}],"credit":"© Regards Partagés","links":["https://www.ouest-france.fr/pays-de-la-loire/la-bernerie-en-retz-44760/la-bernerie-en-retz-le-transfert-de-la-maison-de-retraite-est-sur-le-rail-4670bab8-d45e-11ec-90e4-f5e9e8a7cef7"],"lat":47.081403,"lng":-2.038379},{"id":43,"title":"PLU communal de La Boissière-des-Landes","town":"La Boissière-des-Landes","dept":"85","year":"De 2009 à 2021","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune rurale. Suivi des diverses modifications et modifications simplifiées sur dix ans.","images":[{"src":"images/la-boissiere.jpg","caption":"Zone d'activités de la Boissières-des-Landes"},{"src":"images/boissiere-plan.jpg","caption":"Plan de zonage du  Bourg - PLU de La Boissière-des-Landes"}],"credit":"","links":[],"lat":46.564625,"lng":-1.461721},{"id":44,"title":"PLU communal de Sainte-Pazanne","town":"Sainte-Pazanne","dept":"44","year":"2020 et 2022","category":"Urbanisme","description":"Révision du PLU d’une commune rurale, suivie d'une modification et d'une modification simplifiée.","images":[{"src":"images/sainte-pazanne-eglise.jpg","caption":"Perception du clocher et du bourg de Sainte-Pazanne"},{"src":"images/sainte-pazanne-zone-humide.jpg","caption":"Zone humide à Sainte-Pazanne"},{"src":"images/sainte-pazanne-gare.jpg","caption":"Gare ferroviaire de Sainte-Pazanne"}],"credit":"","links":["https://plu.france-cadastre.fr/plu/44186_PL/Pieces_ecrites/1_Rapport_de_presentation/44186_rapport_20250708.pdf","https://www.ouest-france.fr/pays-de-la-loire/sainte-pazanne-44680/le-plan-d-urbanisme-revise-une-vision-dix-ans-5710194"],"lat":47.1031638,"lng":-1.811161},{"id":45,"title":"PLU communal de Saint-Gilles-Croix-de-Vie","town":"Saint-Gilles-Croix-de-Vie","dept":"85","year":"","category":"Urbanisme","description":"Élaboration du PLU, dans la première génération de PLU de la commune : la traduction, dans un document neuf, des ambitions d’une ville tournée vers la mer.","images":[{"src":"images/saint-gilles-ancienne-carte.jpg","caption":"Carte d'état major de Saint-Gilles-Croix-de-Vie de 1840"}],"credit":"","links":[],"lat":46.69759,"lng":-1.944815},{"id":46,"title":"PLU communal de Saint-Philbert-de-Grand-Lieu","town":"Saint-Philbert-de-Grand-Lieu","dept":"44","year":"2018 et 2019","category":"Urbanisme","description":"Élaboration du PLU d’une commune soumise à la loi Littoral, à l’écart des rives mais pas du sujet : bocage, eau et habitat.","images":[{"src":"images/saint-philbert-photo-château.jpg","caption":"Photographie du secteur de la Jamonnière"},{"src":"images/saint-philbert-za.jpg","caption":"Vue aérienne et cadastre de la Zone d'Activités Grandlieu Extension nord et Sorinnerie"}],"credit":"","links":["https://www.stphilbert.fr/medias/2018/07/Piece-1.a-Rapport-de-presentation.pdf","https://www.stphilbert.fr/le-nouveau-plan-local-durbanisme-p-l-u/"],"lat":47.151928,"lng":-1.691251},{"id":47,"title":"PLU communcal de Guenrouet","town":"Guenrouet","dept":"44","year":"2016","category":"Urbanisme","description":"Élaboration ou révision du PLU","images":[{"src":"images/guenrouet.jpg","caption":"Perception du clocher de l'église depuis les marais bordant le canal de Nantes à Brest"}],"credit":"","links":["https://www.ouest-france.fr/pays-de-la-loire/guenrouet-44530/donner-son-avis-sur-le-plan-local-d-urbanisme-4659648"],"lat":47.519828,"lng":-1.954667}];
-const COLORS={"Urbanisme":"#D8B344","Environnement":"#708876","Photographie":"#9B637A","Formation":"#A98260","Sensibilisation":"#A98260","Projets artistiques":"#9B637A"};
-const categories=["Urbanisme","Environnement","Photographie","Formation","Sensibilisation","Projets artistiques"];
-const filters=document.getElementById('filters');
-filters.innerHTML='<button class="filter active" data-filter="Tous">TOUS LES PROJETS</button>'+categories.map(c=>`<button class="filter" data-filter="${c}">${c.toUpperCase()}</button>`).join('');
-document.getElementById('legend').innerHTML=categories.map(c=>`<span><i class="dot" style="background:${COLORS[c]}"></i>${c}</span>`).join('');
-const map=L.map('map',{scrollWheelZoom:false}).setView([46.9,-1.9],7);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-const cluster=L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,maxClusterRadius:38});map.addLayer(cluster);
-let visibleProjects=projects.slice(),listMode=false;
-function iconFor(category){const color=COLORS[category]||COLORS.Urbanisme;return L.divIcon({className:'',html:`<div class="pin" style="background:${color}"><span>●</span></div>`,iconSize:[28,34],iconAnchor:[14,32]})}
-function openProject(p){
- const $ = id => document.getElementById(id);
- $('modalCategory').textContent=p.category;
- $('modalCategory').style.color=COLORS[p.category]||'#35443A';
- $('modalTitle').textContent=p.title;
- $('modalMeta').textContent=[p.town,p.dept,p.year].filter(Boolean).join(' · ');
- $('modalDescription').textContent=p.description || '';
+'use strict';
+const projects = [{"id":1,"title":"PLU communal - Etude d’écologie urbaine - aménagement d’une mare","town":"Frossay","dept":"44","year":"2019","category":"Environnement","description":"Élaboration ou révision du PLU d’une commune soumise à la loi Littoral. Étude pour l’aménagement d’une mare : faire entrer l’eau et le vivant dans l’espace de la commune.","images":[{"src":"images/frossay-plan.jpg","caption":"Extrait de la carte IGN de 2019 de Frossay sur le site geoportail-urbanisme.gouv.fr"}],"credit":"© IGN - 2019","links":[],"lat":47.254,"lng":-1.942},{"id":2,"title":"Expertises ornithologiques de projets de parcs éoliens - Groupe IEL","town":"Nieul-sur-l’Autise","dept":"85","year":"De 2015 à 2018","category":"Environnement","description":"Expertises ornithologiques pour des projets de parcs éoliens : écouter et observer les oiseaux pour mesurer ce qu’un projet change dans leur ciel.","images":[{"src":"images/nieul-sur-lautise-eoliennes.jpg","caption":"Parc éolien Les Grosses Terres"}],"credit":"© Groupe IEL","links":[],"lat":46.44452777777777,"lng":-0.6627222222222222},{"id":3,"title":"Etude de pré-délimitation de zones humides - Etudes préalables faune-flore - secteur Les Barreaux","town":"Paulx","dept":"44","year":"2023","category":"Environnement","description":"Pré-délimitation des zones humides du secteur « Les Barreaux » : connaître l’eau du terrain avant de projeter. Études préalables faune-flore menées en partenariat avec des botanistes spécialisés : regarder de près ce qui pousse et ce qui vit sur le secteur.","images":[{"src":"images/paulx-pelle.jpg","caption":"Sondages à la tarrière"},{"src":"images/paulx-papillon.jpg","caption":"Papillon cuivré fuligineux - Photographie prise lors du relevé faune-flore"}],"credit":"© Regards Partagés","links":[],"lat":46.961,"lng":-1.756},{"id":4,"title":"Etude de délimitation de zones humides pour Serama - secteur du Loup pendu","town":"Machecoul-Saint-Même","dept":"44","year":"2022","category":"Environnement","description":"Relevés faune-flore succincts sur les parcelles du quartier du Loup pendu, pour Serama, bureau d'études en milieux aquatiques","images":[{"src":"images/machecoul-serama-notes-jolies.jpg","caption":"Notes de relevés de terrain"},{"src":"images/machecoul-serama-notes.jpg","caption":"Notes de relevés de terrain"}],"credit":"","links":[],"lat":47.0196639,"lng":-1.832298},{"id":5,"title":"Projet d’ouverture à l’urbanisation du secteur 2AU -\nBilan du PLU - Etude de pré-délimitation de zones humides - secteur du Ploux","town":"Sainte-Reine-de-Bretagne","dept":"44","year":"De 2022 à 2024","category":"Environnement","description":"Pré-délimitation des zones humides. Esquisses d’aménagement et bilan du PLU. Modification de PLU : ouverture à l’urbanisation du secteur 2AU. Dossier de classement d'une voirie d'un lotissement en voie communale.","images":[{"src":"images/saintereinedebretagne-le-ploux.jpg","caption":"Extrait de l'étude préalable de la pré-délimitation de zones humides du secteur du Ploux"}],"credit":"© Regards Partagés","links":["https://www.mrae.developpement-durable.gouv.fr/IMG/pdf/pdl-2024-7876-7890_revisionalleg1_modif4_plu_saintereinedebretagne_44_2024apdl35.pdf"],"lat":47.4414,"lng":-2.1925},{"id":6,"title":"Eco-quartier des Lavandières","town":"Saint-Paul-en-Pareds","dept":"85","year":"2009","category":"Environnement","description":"Conception urbaine d’un éco-quartier : un projet pensé avec son environnement, bien avant que le mot ne devienne courant.","images":[{"src":"images/saint-paulx-lavandieres.jpg","caption":"Photo aérienne de l'éco-quartier des Lavandières"},{"src":"images/saint-paulx-lavandieres-2.jpg","caption":"Schéma final de la conception urbaine de la masse nord-est de l'éco-quartier des Lavandières"}],"credit":"© A+B Urbanisme et Environnement","links":[],"lat":46.823574,"lng":-0.984432},{"id":7,"title":"SCoT du Bocage Virois - Evaluation environnementale - Trame verte et bleue - Syndicat Mixte Bocage Virois","town":"Vire","dept":"14","year":"2013","category":"Environnement","description":"Un SCoT pensé à l’échelle de tout un bocage : élaboration complète du document, évaluation environnementale et identification de la trame verte et bleue. Une stratégie intercommunale qui relie les communes autour d’un même paysage, approuvée en mars 2013.","images":[{"src":"images/vire-milieux-naturels.jpg","caption":""},{"src":"images/vire-trame-bleue.jpg","caption":""},{"src":"images/vire-valorisation-patrimoine.jpg","caption":"Extrait du SCOT du Bocage : Volet 2 - Etat initial de l'environnement"}],"credit":"© A+B Urbanisme et Environnement","links":["https://www.vireaunoireau.fr/scot-du-bocage-approuve-en-2013/"],"lat":48.8378,"lng":-0.8887},{"id":8,"title":"Etude de pré-délimitation de zones humides - secteur ZA Croix Marteau","town":"Vue","dept":"44","year":"2021","category":"Environnement","description":"Pré-délimitation des zones humides du secteur « ZA Croix Marteau » : lire le terrain avant de dessiner la zone d’activités.","images":[{"src":"images/vue-secteur.jpg","caption":"Photographie de la zone d'activité de la Croix Marteau, extraite du Rapport final d'opération archéologique de juin 2024 de HAL Open Sciences"}],"credit":"© HAL Open Sciences","links":[],"lat":47.201,"lng":-1.877},{"id":9,"title":"Expertises ornithologiques de projets de parcs éoliens - Groupe IEL","town":"Xanton-Chassenon","dept":"85","year":"De 2015 à 2018","category":"Environnement","description":"Expertises ornithologiques pour des projets de parcs éoliens : écouter et observer les oiseaux pour mesurer ce qu’un projet change dans leur ciel.","images":[{"src":"images/xanton-chassenon-eoliennes.jpg","caption":"Parc éolien de La mare de Bûlant"}],"credit":"© Groupe IEL","links":[],"lat":46.445499999999996,"lng":-0.7146111111111111},{"id":10,"title":"Formation à l’évaluation environnementale stratégique\ndes documents d’urbanisme - DREAL du Limousin","town":"Limoges","dept":"87","year":"2014","category":"Formation & Sensibilisation","description":"Formation d'une journée et demi à l'attention des agents des DDT, ARS et DREAL du Limousin, sur l’évaluation environnementale stratégique des documents d’urbanisme.","images":[{"src":"images/formation-dreal-limoges.jpg","caption":"Photographie de la journée de formation à l'évaluation environnementale stratégique des documents d'urbanisme à la DREAL du Limousin"}],"credit":"","links":[],"lat":45.83168,"lng":1.267106},{"id":11,"title":"Intervention sur la méthode de définition des Trames Verte et Bleue\net leur intégration aux documents d’urbanisme","town":"Parc naturel régional\nde Brière","dept":"44","year":"2014","category":"Formation & Sensibilisation","description":"Intervention auprès du Parc naturel régional de Brière sur la méthode de définition des trames verte et bleue et leur intégration aux documents d’urbanisme.","images":[{"src":"images/briere-trame-verte-bleue.jpg","caption":"Préfiguration de la Trame verte et bleue sur la base de la méthode de perméabilité des milieux - Parc naturel régional de Brière, 2012-2014"}],"credit":"© Parc naturel régional de Brière","links":[],"lat":47.357555,"lng":-2.184754},{"id":12,"title":"Organisation et animation de démarches participatives -\nélus et habitants de quartier : requalification du quartier\nde la Frazelière","town":"Villeneuve-en-Retz","dept":"44","year":"2018","category":"Formation & Sensibilisation","description":"Organisation et animation de démarches participatives avec élus et habitants pour la requalification du quartier de la Frazelière : faire du projet une affaire partagée.","images":[{"src":"images/villeneuve-concertation.jpg","caption":"Esquisse du secteur de la Frazelière et de la Sorinière de Villeneuve-en-Retz"}],"credit":"","links":[],"lat":47.035248,"lng":-1.897978},{"id":13,"title":"Rocher Percé, Gaspésie, Canada","town":"Percée","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Comme une percée à l'horizon","images":[{"src":"images/rocher-perce.jpg","caption":""}],"credit":"","links":[],"lat":48.524379,"lng":-64.20004},{"id":14,"title":"Plongeon huard (Gavia immer)","town":"Murdochville","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Moment suspendu à observer les plongeons des huards sur un lac gaspésien à la tombée de la nuit.","images":[{"src":"images/huard-lac.jpg","caption":""}],"credit":"","links":[],"lat":48.960279,"lng":-65.495833},{"id":15,"title":"Orignal (Alces alces)","town":"Parc national de Gaspésie","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Rencontre inattendue avec un géant des forêts canadiennes : un orignal mâle.","images":[{"src":"images/orignal-foret.jpg","caption":""}],"credit":"","links":[],"lat":48.971791,"lng":-66.287534},{"id":16,"title":"Pygargue à tête blanche (Haliaeetus leucocephalus)","town":"Sainte-Anne-des-Monts","dept":"Gaspésie, Canada","year":"2024","category":"Photographie","description":"Instant furtif avec un pygargue à tête blanche sur la rive basse du fleuve Saint-Laurent.","images":[{"src":"images/pygargue-mer.jpg","caption":""}],"credit":"","links":[],"lat":49.126328,"lng":-66.4849502},{"id":17,"title":"Cerf élaphe (Cervus elaphus)","town":"Forêt de Moulière","dept":"86","year":"2025","category":"Photographie","description":"A l'affût pour entendre le brame du cerf en automne 2024, j'ai eu le privilège de le croiser sur mon chemin.","images":[{"src":"images/cerf-mouliere.jpg","caption":""}],"credit":"","links":[],"lat":46.6568695,"lng":0.5261993},{"id":18,"title":"Forêt de Moulière à l'aube","town":"Forêt de Moulière","dept":"86","year":"2025","category":"Photographie","description":"La forêt de Moulière dans la brume de l'aube.","images":[{"src":"images/foret-mouliere.jpg","caption":""}],"credit":"","links":[],"lat":46.6568695,"lng":0.5261993},{"id":19,"title":"Bécasseau sanderling (Calidris alba)","town":"La Barre-de-Mont","dept":"85","year":"2023","category":"Photographie","description":"Becasseau sanderling à la merci d'une vague sur la plage de la Barre-des-Monts.","images":[{"src":"images/becasseau-vague-detail.jpg","caption":""}],"credit":"","links":[],"lat":46.869525,"lng":-2.149083},{"id":20,"title":"Bécasseau sanderling (Calidris alba)","town":"La Barre-de-Mont","dept":"85","year":"2023","category":"Photographie","description":"Les flous artistiques sont de loin mes photographies préférées.","images":[{"src":"images/sanderlings-floute.jpg","caption":""}],"credit":"","links":[],"lat":46.869525,"lng":-2.149083},{"id":21,"title":"Élanion blanc (Elanus caeruleus)","town":"Machecoul-Saint-Même","dept":"44","year":"2023","category":"Photographie","description":"Trois jeunes élanions jouent aux ombres chinoises avec les dernières lueurs du soleil.","images":[{"src":"images/elanion-ombre.jpg","caption":""}],"credit":"","links":[],"lat":47.0058802,"lng":-1.8082098},{"id":22,"title":"Hibou des marais (Asio flammeus)","town":"Bouin","dept":"44","year":"2023","category":"Photographie","description":"Hibou des marais en chasse.","images":[{"src":"images/hibou-marais-netb.jpg","caption":""}],"credit":"","links":[],"lat":46.961320398462405,"lng":-2.018619},{"id":23,"title":"Élanion blanc (Elanus caeruleus)","town":"Machecoul-Saint-Même","dept":"44","year":"2023","category":"Photographie","description":"Élanion blanc en plein repas.","images":[{"src":"images/elanion-repas.jpg","caption":""}],"credit":"","links":[],"lat":47.0058802,"lng":-1.8082098},{"id":24,"title":"Élanion blanc (Elanus caeruleus)","town":"Machecoul-Saint-Même","dept":"44","year":"2023","category":"Photographie","description":"Jeune élanion blanc perché sur son arbre-maison au crepuscule.","images":[{"src":"images/elanion-face.jpg","caption":""}],"credit":"","links":[],"lat":47.0058802,"lng":-1.8082098},{"id":25,"title":"Elancement de la sterne","town":"Bouin","dept":"85","year":"2024","category":"Photographie","description":"","images":[{"src":"images/sterne-marais.jpg","caption":""}],"credit":"","links":[],"lat":46.988089101960036,"lng":-1.896944},{"id":26,"title":"Sterne","town":"Bouin","dept":"85","year":"2024","category":"Photographie","description":"","images":[{"src":"images/sterne-marais-2.jpg","caption":""}],"credit":"","links":[],"lat":47.00210472762676,"lng":-1.905218},{"id":27,"title":"Pêcher mignon","town":"Bouin","dept":"85","year":"2024","category":"Photographie","description":"Pêcher mignon.","images":[{"src":"images/sternes-jeunes.jpg","caption":""}],"credit":"","links":[],"lat":47.00210472762676,"lng":-1.905218},{"id":28,"title":"Pic noir (Dryocopus martius)","town":"Champs-Saint-Père","dept":"85","year":"2023","category":"Photographie","description":"Pic-noir concentré sur son œuvre.","images":[{"src":"images/pic-noir-tronc.jpg","caption":""}],"credit":"","links":[],"lat":46.539374,"lng":-1.382994},{"id":29,"title":"Grimpereau des jardins (Certhia brachydactyla)","town":"Machecoul-Saint-Même","dept":"44","year":"2022","category":"Photographie","description":"Grimpereau au creux des branches d'un eucalyptus.","images":[{"src":"images/grimpereau.jpg","caption":""}],"credit":"","links":[],"lat":47.013708,"lng":-1.808718},{"id":30,"title":"Rouge-gorge familier (Erithacus rubecula)","town":"Machecoul-Saint-Même","dept":"44","year":"2022","category":"Photographie","description":"Notre meilleur ami des jardins.","images":[{"src":"images/rouge-gorge-saint-meme.jpg","caption":""}],"credit":"","links":[],"lat":47.013708,"lng":-1.808718},{"id":31,"title":"Tarier pâtre (Saxicola rubicola)","town":"Port des Champs, Bouin","dept":"85","year":"2022","category":"Photographie","description":"","images":[{"src":"images/tarier-patre-louippe.jpg","caption":""}],"credit":"","links":[],"lat":46.970053,"lng":-2.04296},{"id":32,"title":"Concours d’Utopie Urbaine - ‘‘Imaginer la Ville de demain’’ - 2ème prix","town":"Saint-Gilles-Croix-de-Vie","dept":"85","year":"2017","category":"Projets artistiques","description":"Projet ‘L’Oasis de La Vie’ et le Concept ‘‘L’Oiseau Phare’’ - Les Rêveurs Urbains, en collaboration avec Luc Texier","images":[{"src":"images/oiseau-phare-esquisse.jpg","caption":"Croquis du concept ‘‘L’Oiseau Phare’’"},{"src":"images/oiseau-phare-schema-du-ciel.jpg","caption":"Schéma de l'aménagement urbain autour de \"L'Oiseau Phare\""},{"src":"images/oiseau-phare-schema.jpg","caption":"Schéma de l'aménagement urbain autour de \"L'Oiseau Phare\""}],"credit":"","links":["https://www.ouest-france.fr/pays-de-la-loire/saint-gilles-croix-de-vie-85800/ils-ont-passe-des-nuits-imaginer-la-ville-de-2067-5357232"],"lat":46.69759,"lng":-1.944815},{"id":33,"title":"Intervention au collège Milcendeau de Challans","town":"Challans","dept":"85","year":"2026","category":"Formation & Sensibilisation","description":"Intervention de sensibilisation à l’environnement et au territoire : sortie de terrain et découverte de la biodiversité, par l'écoute et l'observation.","images":[{"src":"images/college-extrait-questionnaire-2.jpg","caption":"Extrait du support pédagogique distribué aux élèves"}],"credit":"","links":[],"lat":46.831085,"lng":-1.882891},{"id":34,"title":"Intervention à l’école primaire Robert Doisneau de Commequiers","town":"Commequiers","dept":"85","year":"2026","category":"Formation & Sensibilisation","description":"Initiation à la reconnaissance des oiseaux par l’ouïe et par le regard, pour des élèves débutants : en salle de classe avec supports photos et audios.","images":[{"src":"images/ecole-commequiers-notes-eleves.jpg","caption":"Exemple d'écrits rendus par les élèves suite à la rencontre avec Ludovic"},{"src":"images/ecole-commequiers-notes-eleves-2.jpg","caption":"Exemple d'écrits rendus par les élèves suite à la rencontre avec Ludovic"}],"credit":"","links":[],"lat":46.762712,"lng":-1.834314},{"id":35,"title":"PLU communal d'Angles","town":"Angles","dept":"85","year":"2019","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune soumise à la loi Littoral, où la règle nationale s’adapte aux spécificités du terrain.","images":[{"src":"images/angles-plan.jpg","caption":"Extrait du PLU - Un territoire rétro-littoral attractif bordé par le Marais Poitevin"},{"src":"images/angles-champs-eoliennes.jpg","caption":"Extrait du PLU - Des paysages plus fermés aux abords de l'agglomération"},{"src":"images/angles-3-champs-ville.jpg","caption":"Extrait du PLU - Des paysages de marais et zones humides"}],"credit":"© A+B Urbanisme et Environnement","links":["https://france-cadastre.fr/plu/85004","https://www.ouest-france.fr/pays-de-la-loire/angles-85750/urbanisme-les-objectifs-sur-dix-ans-sont-connus-5698885"],"lat":46.40716,"lng":-1.402791},{"id":36,"title":"PLU communal de Assérac","town":"Assérac","dept":"44","year":"2015","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune littorale : une planification qui protège le paysage tout en permettant d’habiter.","images":[{"src":"images/asserac-photo-mer.jpg","caption":"Photographie du paysage maritime  d'Assérac"},{"src":"images/asserac-plan.jpg","caption":"Projet d'aménagement et de développement durable extrait du PLU"}],"credit":"","links":["https://data.geopf.fr/annexes/gpu/documents/DU_44006/05252bff3612bff975771e3574d5efe5/44006_eval_environnement_20251104.pdf"],"lat":47.429129,"lng":-2.390779},{"id":37,"title":"PLU communal de Beauvoir-sur-Mer","town":"Beauvoir-sur-Mer","dept":"85","year":"2017","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune littorale, entre marais, mer et bourg : un document qui traduit les ambitions locales dans le respect de la loi Littoral.","images":[{"src":"images/beauvoir.jpg","caption":"Carte cadastrale de la commune de Beauvoir-sur-Mer"}],"credit":"© Etalab | © lecadastre.com | © Contributeurs OpenStreetMap","links":[],"lat":46.9169461,"lng":-2.041397},{"id":38,"title":"Esquisses d’aménagement du secteur ‘rue du Marais Doux’","town":"Bouin","dept":"85","year":"2025","category":"Urbanisme","description":"Esquisses d’aménagement du secteur « rue du Marais Doux » : dessiner un quartier à venir avec les élus, en lien avec le paysage de la commune.","images":[{"src":"images/bouin-esquisse.jpg","caption":"Esquisse d'aménagement pour la commune de Bouin - rue des Marais Doux"}],"credit":"","links":[],"lat":46.9744444,"lng":-2.000556},{"id":39,"title":"PLU communal de Brem-sur-Mer","town":"Brem-sur-Mer","dept":"85","year":"2015","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune soumise à la loi Littoral : concilier cadre de vie, développement et protection d’un territoire proche de l’océan.","images":[{"src":"images/brem-sur-mer-photo-rue.jpg","caption":"Photographie issue de l'approbation de l'élaboration du PLU de 2025"},{"src":"images/brem-sur-mer-plan.jpg","caption":"Plan issue de l'approbation de l'élaboration du PLU de 2025 (fond généré par Géoportail)"}],"credit":"© A+B Urbanisme et Environnement","links":[],"lat":46.6055556,"lng":-1.829722},{"id":40,"title":"PLU communal de Chauvé","town":"Chauvé","dept":"44","year":"De 2009 à 2020","category":"Urbanisme","description":"Suivi du PLU d’une commune rurale, de son élaboration à son évolution (diverses modifications sur 10 ans).","images":[{"src":"images/chauve-photo-etang.jpg","caption":"Photographie issue du dossier d'approbation du PLU de Chauvé"}],"credit":"© A+B Urbanisme et Environnement","links":[],"lat":47.1514326,"lng":-1.986071},{"id":41,"title":"CC Ile de Ré - PLUi de l’Ile de Ré","town":"Île de Ré","dept":"17","year":"2021","category":"Urbanisme","description":"Accompagnement à l’élaboration du PLUi d’une île où chaque hectare compte, avec une étude des capacités d’accueil au sens de la loi Littoral.","images":[],"credit":"","links":[],"lat":46.200538,"lng":-1.40028},{"id":42,"title":"PLU communal de La Bernerie-en-Retz","town":"La Bernerie-en-Retz","dept":"44","year":"2023","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune littorale : un document qui accompagne l’évolution du bourg et de la côte.","images":[{"src":"images/la-bernerie-epahd.jpg","caption":"Photographie de l'aménagement urbain dans le secteur de l'EPAHD"},{"src":"images/la-bernerie-stationnement.jpg","caption":"Photographie de l'aménagement urbain d'une aire de stationnement"}],"credit":"© Regards Partagés","links":["https://www.ouest-france.fr/pays-de-la-loire/la-bernerie-en-retz-44760/la-bernerie-en-retz-le-transfert-de-la-maison-de-retraite-est-sur-le-rail-4670bab8-d45e-11ec-90e4-f5e9e8a7cef7"],"lat":47.081403,"lng":-2.038379},{"id":43,"title":"PLU communal de La Boissière-des-Landes","town":"La Boissière-des-Landes","dept":"85","year":"De 2009 à 2021","category":"Urbanisme","description":"Élaboration ou révision du PLU d’une commune rurale. Suivi des diverses modifications et modifications simplifiées sur dix ans.","images":[{"src":"images/la-boissiere.jpg","caption":"Zone d'activités de la Boissières-des-Landes"},{"src":"images/boissiere-plan.jpg","caption":"Plan de zonage du  Bourg - PLU de La Boissière-des-Landes"}],"credit":"","links":[],"lat":46.564625,"lng":-1.461721},{"id":44,"title":"PLU communal de Sainte-Pazanne","town":"Sainte-Pazanne","dept":"44","year":"2020 et 2022","category":"Urbanisme","description":"Révision du PLU d’une commune rurale, suivie d'une modification et d'une modification simplifiée.","images":[{"src":"images/sainte-pazanne-eglise.jpg","caption":"Perception du clocher et du bourg de Sainte-Pazanne"},{"src":"images/sainte-pazanne-zone-humide.jpg","caption":"Zone humide à Sainte-Pazanne"},{"src":"images/sainte-pazanne-gare.jpg","caption":"Gare ferroviaire de Sainte-Pazanne"}],"credit":"","links":["https://plu.france-cadastre.fr/plu/44186_PL/Pieces_ecrites/1_Rapport_de_presentation/44186_rapport_20250708.pdf","https://www.ouest-france.fr/pays-de-la-loire/sainte-pazanne-44680/le-plan-d-urbanisme-revise-une-vision-dix-ans-5710194"],"lat":47.1031638,"lng":-1.811161},{"id":45,"title":"PLU communal de Saint-Gilles-Croix-de-Vie","town":"Saint-Gilles-Croix-de-Vie","dept":"85","year":"","category":"Urbanisme","description":"Élaboration du PLU, dans la première génération de PLU de la commune : la traduction, dans un document neuf, des ambitions d’une ville tournée vers la mer.","images":[{"src":"images/saint-gilles-ancienne-carte.jpg","caption":"Carte d'état major de Saint-Gilles-Croix-de-Vie de 1840"}],"credit":"","links":[],"lat":46.69759,"lng":-1.944815},{"id":46,"title":"PLU communal de Saint-Philbert-de-Grand-Lieu","town":"Saint-Philbert-de-Grand-Lieu","dept":"44","year":"2018 et 2019","category":"Urbanisme","description":"Élaboration du PLU d’une commune soumise à la loi Littoral, à l’écart des rives mais pas du sujet : bocage, eau et habitat.","images":[{"src":"images/saint-philbert-photo-château.jpg","caption":"Photographie du secteur de la Jamonnière"},{"src":"images/saint-philbert-za.jpg","caption":"Vue aérienne et cadastre de la Zone d'Activités Grandlieu Extension nord et Sorinnerie"}],"credit":"","links":["https://www.stphilbert.fr/medias/2018/07/Piece-1.a-Rapport-de-presentation.pdf","https://www.stphilbert.fr/le-nouveau-plan-local-durbanisme-p-l-u/"],"lat":47.151928,"lng":-1.691251},{"id":47,"title":"PLU communcal de Guenrouet","town":"Guenrouet","dept":"44","year":"2016","category":"Urbanisme","description":"Élaboration ou révision du PLU","images":[{"src":"images/guenrouet.jpg","caption":"Perception du clocher de l'église depuis les marais bordant le canal de Nantes à Brest"}],"credit":"","links":["https://www.ouest-france.fr/pays-de-la-loire/guenrouet-44530/donner-son-avis-sur-le-plan-local-d-urbanisme-4659648"],"lat":47.519828,"lng":-1.954667}];
+const COLORS = {"Urbanisme": "#D8B344", "Environnement": "#708876", "Photographie": "#9B637A", "Formation & Sensibilisation": "#A98260", "Projets artistiques": "#9B637A"};
+const categories = ["Urbanisme", "Environnement", "Photographie", "Formation & Sensibilisation", "Projets artistiques"];
 
- const gallery=$('modalGallery');
+const filters = document.getElementById('filters');
+filters.innerHTML = '<button class="filter active" data-filter="Tous" type="button">TOUS LES PROJETS</button>' +
+ categories.map(c => `<button class="filter" data-filter="${c}" type="button">${c.toUpperCase()}</button>`).join('');
+document.getElementById('legend').innerHTML = categories.map(c =>
+ `<span><i class="dot" style="background:${COLORS[c]}"></i>${c}</span>`).join('');
+
+const map = L.map('map',{scrollWheelZoom:false}).setView([46.9,-1.9],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ maxZoom:19,
+ attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+const cluster = L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,maxClusterRadius:38});
+map.addLayer(cluster);
+
+let visibleProjects = projects.slice();
+let markers = new Map();
+let currentProject = null;
+let currentSlide = 0;
+
+function iconFor(category){
+ const color = COLORS[category] || COLORS.Urbanisme;
+ return L.divIcon({
+  className:'',
+  html:`<div class="pin" style="background:${color}"><span>●</span></div>`,
+  iconSize:[28,34],iconAnchor:[14,32]
+ });
+}
+function makeAction(label,url,secondary=false){
+ const a = document.createElement('a');
+ a.className = 'project-action' + (secondary ? ' secondary' : '');
+ a.textContent = label;
+ if(url){
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+ }else{
+  a.href = '#';
+  a.classList.add('is-placeholder');
+  a.title = 'Adresse à compléter dans le tableau des projets, dans le code HTML.';
+  a.addEventListener('click',event=>event.preventDefault());
+ }
+ return a;
+}
+function showSlide(index){
+ const slides = document.querySelectorAll('#modalGallery .slide');
+ const dots = document.querySelectorAll('#modalGallery .gallery-dot');
+ if(!slides.length) return;
+ currentSlide = (index + slides.length) % slides.length;
+ slides.forEach((slide,i)=>slide.classList.toggle('active',i===currentSlide));
+ dots.forEach((dot,i)=>dot.classList.toggle('active',i===currentSlide));
+}
+function openProject(project){
+ currentProject = project;
+ currentSlide = 0;
+
+ const category = document.getElementById('modalCategory');
+ category.textContent = project.category;
+ category.style.color = COLORS[project.category] || '#35443A';
+ document.getElementById('modalTitle').textContent = project.title;
+ document.getElementById('modalMeta').textContent =
+  [project.town,project.dept,project.year].filter(Boolean).join(' · ');
+ document.getElementById('modalDescription').textContent = project.description || '';
+
+ const gallery = document.getElementById('modalGallery');
  gallery.replaceChildren();
- (p.images||[]).forEach(photo=>{
-   const figure=document.createElement('figure');
-   const img=document.createElement('img');
-   img.src=photo.src;
-   img.alt=photo.caption || p.title;
-   img.loading='lazy';
+ const photos = project.images || [];
+ if(!photos.length){
+  const empty = document.createElement('div');
+  empty.className = 'gallery-empty';
+  empty.textContent = 'Visuel à venir';
+  gallery.appendChild(empty);
+ }else{
+  photos.forEach((photo,index)=>{
+   const figure = document.createElement('figure');
+   figure.className = 'slide' + (index===0 ? ' active' : '');
+   const img = document.createElement('img');
+   img.src = photo.src;
+   img.alt = photo.caption || project.title;
+   img.loading = index===0 ? 'eager' : 'lazy';
+   img.onerror = () => { img.alt = 'Image introuvable : ' + photo.src; img.style.visibility='hidden'; };
    figure.appendChild(img);
    if(photo.caption){
-     const caption=document.createElement('figcaption');
-     caption.textContent=photo.caption;
-     figure.appendChild(caption);
+    const caption = document.createElement('figcaption');
+    caption.textContent = photo.caption;
+    figure.appendChild(caption);
    }
    gallery.appendChild(figure);
- });
-
- $('modalCaptions').textContent=p.credit || '';
-
- const links=$('modalLinks');
- links.replaceChildren();
- const action=document.createElement('a');
- action.className='project-action';
- action.textContent='VOIR LA PRESTATION / LA FICHE PHOTO';
- if(p.links && p.links.length){
-   action.href=p.links[0];
-   action.target='_blank';
-   action.rel='noopener noreferrer';
- }else{
-   action.href='#';
-   action.classList.add('is-placeholder');
-   action.setAttribute('aria-disabled','true');
-   action.title='Lien à renseigner dans la liste des projets du code HTML';
-   action.addEventListener('click',e=>e.preventDefault());
+  });
+  if(photos.length>1){
+   const prev = document.createElement('button');
+   prev.type='button';prev.className='gallery-arrow prev';prev.setAttribute('aria-label','Photo précédente');prev.textContent='‹';
+   prev.addEventListener('click',()=>showSlide(currentSlide-1));
+   const next = document.createElement('button');
+   next.type='button';next.className='gallery-arrow next';next.setAttribute('aria-label','Photo suivante');next.textContent='›';
+   next.addEventListener('click',()=>showSlide(currentSlide+1));
+   gallery.append(prev,next);
+   const dotsWrap = document.createElement('div');
+   dotsWrap.className='gallery-dots';
+   photos.forEach((photo,index)=>{
+    const dot=document.createElement('button');
+    dot.type='button';dot.className='gallery-dot'+(index===0?' active':'');
+    dot.setAttribute('aria-label','Afficher la photo '+(index+1));
+    dot.addEventListener('click',()=>showSlide(index));
+    dotsWrap.appendChild(dot);
+   });
+   gallery.appendChild(dotsWrap);
+  }
  }
- links.appendChild(action);
 
- (p.links||[]).slice(1).forEach((url,i)=>{
-   const a=document.createElement('a');
-   a.className='modal-extra-link';
-   a.href=url;
-   a.target='_blank';
-   a.rel='noopener noreferrer';
-   a.textContent='AUTRE RESSOURCE '+(i+2);
-   links.appendChild(a);
- });
- $('modalBackdrop').classList.add('open');
+ const captions = [project.credit].filter(Boolean);
+ document.getElementById('modalCaptions').textContent = captions.join(' · ');
+
+ const actions = document.getElementById('modalLinks');
+ actions.replaceChildren();
+ if(project.category === 'Photographie'){
+  // Remplacer # par l'URL de la page ou de la fiche photo lorsque le lien sera prêt.
+  actions.appendChild(makeAction('En savoir plus',null));
+ }else{
+  (project.links || []).forEach(url=>{
+   const isPdf = /\.pdf(?:$|[?#])/i.test(url);
+   actions.appendChild(makeAction(isPdf ? 'Lire le dossier' : 'Lire l’article',url,true));
+  });
+  // Remplacer # par le lien de contact / formulaire souhaité.
+  actions.appendChild(makeAction('Je cherche une prestation similaire',null));
+ }
+ document.getElementById('modalBackdrop').classList.add('open');
+ document.getElementById('modalBackdrop').setAttribute('aria-hidden','false');
+}
+function closeProject(){
+ document.getElementById('modalBackdrop').classList.remove('open');
+ document.getElementById('modalBackdrop').setAttribute('aria-hidden','true');
+ currentProject = null;
 }
 function renderList(){
- const list=document.getElementById('projectList');list.replaceChildren();
- document.getElementById('count').textContent=`${visibleProjects.length} réalisation${visibleProjects.length>1?'s':''} affichée${visibleProjects.length>1?'s':''}`;
- if(!visibleProjects.length){list.textContent='Aucune réalisation dans cette catégorie.';list.className='project-list empty';return}
+ const list = document.getElementById('projectList');
+ list.replaceChildren();
+ document.getElementById('count').textContent =
+  `${visibleProjects.length} réalisation${visibleProjects.length>1?'s':''} affichée${visibleProjects.length>1?'s':''}`;
+ if(!visibleProjects.length){
+  list.textContent='Aucune réalisation dans cette catégorie.';
+  list.className='project-list empty';
+  return;
+ }
  list.className='project-list';
- visibleProjects.forEach(p=>{const item=document.createElement('div');item.className='project';const tag=document.createElement('span');tag.className='tag';tag.textContent=p.category;tag.style.color=COLORS[p.category]||'#35443A';const title=document.createElement('strong');title.textContent=p.title;const small=document.createElement('small');small.textContent=[p.town,p.dept,p.year].filter(Boolean).join(' · ');item.append(tag,title,small);item.addEventListener('click',()=>{map.setView([p.lat,p.lng],13,{animate:true});const marker=markers.get(p.id);if(marker)cluster.zoomToShowLayer(marker,()=>openProject(p));else openProject(p)});list.appendChild(item)});
+ visibleProjects.forEach(project=>{
+  const item=document.createElement('div');
+  item.className='project';item.tabIndex=0;item.setAttribute('role','button');
+  const tag=document.createElement('span');
+  tag.className='tag';tag.textContent=project.category;tag.style.color=COLORS[project.category]||'#35443A';
+  const title=document.createElement('strong');title.textContent=project.title;
+  const small=document.createElement('small');
+  small.textContent=[project.town,project.dept,project.year].filter(Boolean).join(' · ');
+  item.append(tag,title,small);
+  const activate=()=>{
+   map.setView([project.lat,project.lng],13,{animate:true});
+   const marker=markers.get(project.id);
+   if(marker) cluster.zoomToShowLayer(marker,()=>openProject(project));
+   else openProject(project);
+  };
+  item.addEventListener('click',activate);
+  item.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}});
+  list.appendChild(item);
+ });
 }
-let markers=new Map();
 function applyFilter(filter){
- visibleProjects=filter==='Tous'?projects.slice():projects.filter(p=>p.category===filter);
+ visibleProjects = filter==='Tous' ? projects.slice() : projects.filter(project=>project.category===filter);
  cluster.clearLayers();markers.clear();
- visibleProjects.forEach(p=>{const marker=L.marker([p.lat,p.lng],{icon:iconFor(p.category)});marker.on('click',()=>openProject(p));cluster.addLayer(marker);markers.set(p.id,marker)});
+ visibleProjects.forEach(project=>{
+  const marker=L.marker([project.lat,project.lng],{icon:iconFor(project.category)});
+  marker.on('click',()=>openProject(project));
+  cluster.addLayer(marker);markers.set(project.id,marker);
+ });
  renderList();
- document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ document.querySelectorAll('.filter').forEach(button=>
+  button.classList.toggle('active',button.dataset.filter===filter));
  if(visibleProjects.length){
- const europe=visibleProjects.filter(p=>p.lng>-20 && p.lng<35);
- const canada=visibleProjects.filter(p=>p.lng<=-40);
- const focus=(europe.length && canada.length)?europe:visibleProjects;
- const bounds=L.latLngBounds(focus.map(p=>[p.lat,p.lng]));
- map.fitBounds(bounds.pad(.18),{maxZoom:8,animate:true});
-}else map.setView([46.9,-1.9],7);
+  const europe=visibleProjects.filter(project=>project.lng>-20 && project.lng<35);
+  const canada=visibleProjects.filter(project=>project.lng<=-40);
+  const focus=(europe.length && canada.length)?europe:visibleProjects;
+  map.fitBounds(L.latLngBounds(focus.map(project=>[project.lat,project.lng])).pad(.18),{maxZoom:8,animate:false});
+ }else{
+  map.setView([46.9,-1.9],7);
+ }
 }
-document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>applyFilter(b.dataset.filter)));
-document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('modalBackdrop').classList.remove('open'));
-document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')e.currentTarget.classList.remove('open')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modalBackdrop').classList.remove('open')});
-document.getElementById('mapView').addEventListener('click',()=>{listMode=false;document.getElementById('map').style.display='';document.getElementById('side').style.display='flex';document.getElementById('side').style.maxHeight='320px';document.getElementById('mapView').classList.add('active');document.getElementById('listView').classList.remove('active');setTimeout(()=>map.invalidateSize(),120)});
-document.getElementById('listView').addEventListener('click',()=>{listMode=true;document.getElementById('map').style.display='none';document.getElementById('side').style.display='flex';document.getElementById('side').style.maxHeight='none';document.getElementById('listView').classList.add('active');document.getElementById('mapView').classList.remove('active')});
-const exp=document.getElementById('experience'),fsBtn=document.getElementById('fullscreenBtn');
-async function toggleFullscreen(){try{if(!document.fullscreenElement){if(exp.requestFullscreen)await exp.requestFullscreen();else if(exp.webkitRequestFullscreen)exp.webkitRequestFullscreen();else alert('Le plein écran n’est pas pris en charge par ce navigateur.')}else{await document.exitFullscreen()}}catch(err){console.error('Plein écran indisponible :',err);alert('Le plein écran n’a pas pu être activé. Vérifiez que le navigateur l’autorise pour cette page intégrée.')}}
-fsBtn.addEventListener('click',toggleFullscreen);
-document.addEventListener('fullscreenchange',()=>{fsBtn.textContent=document.fullscreenElement===exp?'QUITTER LE PLEIN ÉCRAN':'PLEIN ÉCRAN';setTimeout(()=>map.invalidateSize(),180)});
+document.querySelectorAll('.filter').forEach(button=>
+ button.addEventListener('click',()=>applyFilter(button.dataset.filter)));
+document.getElementById('closeModal').addEventListener('click',closeProject);
+document.getElementById('modalBackdrop').addEventListener('click',event=>{
+ if(event.target.id==='modalBackdrop') closeProject();
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape') closeProject();
+ if(document.getElementById('modalBackdrop').classList.contains('open')){
+  if(event.key==='ArrowLeft') showSlide(currentSlide-1);
+  if(event.key==='ArrowRight') showSlide(currentSlide+1);
+ }
+});
+document.getElementById('mapView').addEventListener('click',()=>{
+ document.getElementById('map').style.display='';
+ document.getElementById('side').style.display='flex';
+ document.getElementById('mapView').classList.add('active');
+ document.getElementById('listView').classList.remove('active');
+ setTimeout(()=>map.invalidateSize(),120);
+});
+document.getElementById('listView').addEventListener('click',()=>{
+ document.getElementById('map').style.display='none';
+ document.getElementById('side').style.display='flex';
+ document.getElementById('side').style.maxHeight='none';
+ document.getElementById('listView').classList.add('active');
+ document.getElementById('mapView').classList.remove('active');
+});
+const experience=document.getElementById('experience');
+const fullscreenButton=document.getElementById('fullscreenBtn');
+async function toggleFullscreen(){
+ try{
+  if(!document.fullscreenElement){
+   if(experience.requestFullscreen) await experience.requestFullscreen();
+   else if(experience.webkitRequestFullscreen) experience.webkitRequestFullscreen();
+   else alert('Le plein écran n’est pas pris en charge par ce navigateur.');
+  }else await document.exitFullscreen();
+ }catch(error){
+  console.error('Plein écran indisponible :',error);
+  alert('Le plein écran n’a pas pu être activé. Vérifiez que le navigateur l’autorise pour cette page intégrée.');
+ }
+}
+fullscreenButton.addEventListener('click',toggleFullscreen);
+document.addEventListener('fullscreenchange',()=>{
+ fullscreenButton.textContent=document.fullscreenElement===experience?'QUITTER LE PLEIN ÉCRAN':'PLEIN ÉCRAN';
+ setTimeout(()=>map.invalidateSize(),180);
+});
 applyFilter('Tous');
-</script></body></html>
+</script>
+</body>
+</html>
