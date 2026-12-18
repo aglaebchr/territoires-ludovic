@@ -19,7 +19,11 @@
 html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:'Open Sans',sans-serif}
 .experience{width:100%;max-width:none;padding:12px 10px 24px;background:var(--paper)}
 .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.filters,.tools,.view-toggle{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.filter-groups{display:flex;flex-direction:column;gap:8px;min-width:0}
+.filters,.country-filters,.tools,.view-toggle{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.country-filters{padding-bottom:2px}
+.country-filter{border:1px solid var(--green);background:white;color:var(--green);border-radius:0;padding:9px 15px;font-size:10px}
+.country-filter.active{background:var(--green);color:white;border-color:var(--green)}
 button{font-family:'Open Sans',sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:.045em;font-weight:600}
 .filter,.toolbtn,.view-toggle button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:0;padding:10px 13px;font-size:10px}
 .filter.active,.toolbtn.primary{background:var(--green);color:white;border-color:var(--green)}
@@ -85,8 +89,10 @@ button{font-family:'Open Sans',sans-serif;cursor:pointer;text-transform:uppercas
 @media(max-width:600px){
  .experience{padding:8px 4px 18px}
  .toolbar{align-items:flex-start}
- .filters{width:100%}
+ .filter-groups{width:100%}
+ .filters,.country-filters{width:100%}
  .filter{flex:1 1 auto}
+ .country-filter{flex:1 1 0}
  .tools{width:100%}
  .view-toggle{flex:1}
  .view-toggle button{flex:1}
@@ -107,7 +113,10 @@ button{font-family:'Open Sans',sans-serif;cursor:pointer;text-transform:uppercas
 <body>
 <main class="experience" id="experience">
  <div class="toolbar">
-  <div class="filters" id="filters"></div>
+  <div class="filter-groups">
+   <div class="country-filters" id="countryFilters" aria-label="Filtrer par pays"></div>
+   <div class="filters" id="filters" aria-label="Filtrer par catégorie"></div>
+  </div>
   <div class="tools">
    <div class="view-toggle"><button class="active" id="mapView" type="button">CARTE</button><button id="listView" type="button">LISTE</button></div>
    <button class="toolbtn primary" id="fullscreenBtn" type="button">PLEIN ÉCRAN</button>
@@ -144,6 +153,17 @@ const projects = [{"id":1,"title":"PLU communal - Etude d’écologie urbaine - 
 const COLORS = {"Urbanisme": "#D8B344", "Environnement": "#708876", "Photographie": "#9B637A", "Formation & Sensibilisation": "#A98260", "Projets artistiques": "#9B637A"};
 const categories = ["Urbanisme", "Environnement", "Photographie", "Formation & Sensibilisation", "Projets artistiques"];
 
+// Les quatre réalisations canadiennes sont identifiées explicitement.
+const canadianProjectIds = new Set([13,14,15,16]);
+projects.forEach(project => {
+ project.country = canadianProjectIds.has(project.id) ? 'Canada' : 'France';
+});
+
+const countryFilters = document.getElementById('countryFilters');
+countryFilters.innerHTML = ['Tout','France','Canada'].map(country =>
+ `<button class="country-filter${country==='Tout'?' active':''}" data-country="${country}" type="button">${country.toUpperCase()}</button>`
+).join('');
+
 const filters = document.getElementById('filters');
 filters.innerHTML = '<button class="filter active" data-filter="Tous" type="button">TOUS LES PROJETS</button>' +
  categories.map(c => `<button class="filter" data-filter="${c}" type="button">${c.toUpperCase()}</button>`).join('');
@@ -159,6 +179,8 @@ const cluster = L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoo
 map.addLayer(cluster);
 
 let visibleProjects = projects.slice();
+let activeCountry = 'Tout';
+let activeCategory = 'Tous';
 let markers = new Map();
 let currentProject = null;
 let currentSlide = 0;
@@ -308,8 +330,13 @@ function renderList(){
   list.appendChild(item);
  });
 }
-function applyFilter(filter){
- visibleProjects = filter==='Tous' ? projects.slice() : projects.filter(project=>project.category===filter);
+function applyFilters(){
+ visibleProjects = projects.filter(project=>{
+  const countryMatches = activeCountry==='Tout' || project.country===activeCountry;
+  const categoryMatches = activeCategory==='Tous' || project.category===activeCategory;
+  return countryMatches && categoryMatches;
+ });
+
  cluster.clearLayers();markers.clear();
  visibleProjects.forEach(project=>{
   const marker=L.marker([project.lat,project.lng],{icon:iconFor(project.category)});
@@ -317,19 +344,32 @@ function applyFilter(filter){
   cluster.addLayer(marker);markers.set(project.id,marker);
  });
  renderList();
+
  document.querySelectorAll('.filter').forEach(button=>
-  button.classList.toggle('active',button.dataset.filter===filter));
+  button.classList.toggle('active',button.dataset.filter===activeCategory));
+ document.querySelectorAll('.country-filter').forEach(button=>
+  button.classList.toggle('active',button.dataset.country===activeCountry));
+
  if(visibleProjects.length){
-  const europe=visibleProjects.filter(project=>project.lng>-20 && project.lng<35);
-  const canada=visibleProjects.filter(project=>project.lng<=-40);
-  const focus=(europe.length && canada.length)?europe:visibleProjects;
-  map.fitBounds(L.latLngBounds(focus.map(project=>[project.lat,project.lng])).pad(.18),{maxZoom:8,animate:false});
+  // TOUT affiche et cadre l'ensemble des projets ; FRANCE et CANADA
+  // cadrent uniquement les réalisations du pays sélectionné.
+  map.fitBounds(L.latLngBounds(visibleProjects.map(project=>[project.lat,project.lng])).pad(.18),{maxZoom:8,animate:false});
  }else{
-  map.setView([46.9,-1.9],7);
+  map.setView(activeCountry==='Canada'?[49,-65]:[46.9,-1.9],activeCountry==='Canada'?5:7);
  }
 }
+
+document.querySelectorAll('.country-filter').forEach(button=>
+ button.addEventListener('click',()=>{
+  activeCountry=button.dataset.country;
+  applyFilters();
+ })
+);
 document.querySelectorAll('.filter').forEach(button=>
- button.addEventListener('click',()=>applyFilter(button.dataset.filter)));
+ button.addEventListener('click',()=>{
+  activeCategory=button.dataset.filter;
+  applyFilters();
+ }));
 document.getElementById('closeModal').addEventListener('click',closeProject);
 document.getElementById('modalBackdrop').addEventListener('click',event=>{
  if(event.target.id==='modalBackdrop') closeProject();
@@ -374,7 +414,7 @@ document.addEventListener('fullscreenchange',()=>{
  fullscreenButton.textContent=document.fullscreenElement===experience?'QUITTER LE PLEIN ÉCRAN':'PLEIN ÉCRAN';
  setTimeout(()=>map.invalidateSize(),180);
 });
-applyFilter('Tous');
+applyFilters();
 </script>
 </body>
 </html>
